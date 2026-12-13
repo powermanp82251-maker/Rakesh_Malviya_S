@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Works | Rakesh Malviya S Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="icons/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><img src="icons/logo.png" alt="Rakesh Malviya S Logo" decoding="async"></span>
+        <span class="brand-text">
+          <span class="brand-name">Rakesh Malviya S</span>
+          <span class="brand-role">3D Artist &amp; Animator</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="index.html#works" class="active">Works</a>
+        <a href="index.html#experience">Experience</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-cv>View CV</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="page-hero">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Works</span></div>
+        <div class="section-header" style="margin-bottom: 0;">
+          <div>
+            <h1 class="page-title">Portfolio Works</h1>
+            <p class="section-subtitle">3D models &amp; environments from ArtStation, standalone 3D animation reels, and 2D artwork.</p>
+          </div>
+          <a href="https://drive.google.com/drive/folders/159vD-l0edHZS8f7zNzjKJ-2Y51AO8Bhy?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Unpublished Works ↗</a>
+        </div>
+      </section>
+
+      <!-- 3-COLUMN SIDE-BY-SIDE DISCIPLINES -->
+      <section class="bento-works">
+        <a href="3d-work.html" class="showcase-tile">
+          <div class="showcase-media">
+            <img src="3d_works/3d-preview.png" alt="3D Works &amp; Models Preview" decoding="async">
+            <span class="showcase-badge">01 · ArtStation 3D Models</span>
+          </div>
+          <div class="showcase-body">
+            <div>
+              <h3>3D Works &amp; Models</h3>
+              <p>Game props, weapons, characters, automotive &amp; environments.</p>
+            </div>
+            <span class="arrow-circle">→</span>
+          </div>
+        </a>
+
+        <a href="3d-anim.html" class="showcase-tile" data-hover-video>
+          <div class="showcase-media">
+            <video muted loop playsinline preload="none" poster="3d_works/artstation/koenigsegg-wide.webp">
+              <source src="3d_anim/koenigsegg.mp4" type="video/mp4">
+            </video>
+            <span class="showcase-badge">02 · Hover to Preview</span>
+          </div>
+          <div class="showcase-body">
+            <div>
+              <h3>3D Animation</h3>
+              <p>Vehicle rigging, character acting, body mechanics &amp; weight studies.</p>
+            </div>
+            <span class="arrow-circle">→</span>
+          </div>
+        </a>
+
+        <a href="2d-work.html" class="showcase-tile">
+          <div class="showcase-media">
+            <img src="2d_works/2d-preview.png" alt="Ronin Beneath the Sakura 2D Illustration" decoding="async">
+            <span class="showcase-badge">03 · Multi-Image Projects</span>
+          </div>
+          <div class="showcase-body">
+            <div>
+              <h3>2D Works</h3>
+              <p>Digital paintings, character studies &amp; concept illustrations.</p>
+            </div>
+            <span class="arrow-circle">→</span>
+          </div>
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Rakesh Malviya S — 3D Artist &amp; Animator</span>
+      <a href="index.html#contact">Get in Touch →</a>
+    </div>
+  </footer>
+
+  <!-- CV MODAL -->
+  <div id="cvModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span id="cvModalTitle" class="modal-title">Rakesh Malviya S — Curriculum Vitae</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-cv>Close</button>
+      </div>
+      <div id="cvPdfPages" class="cv-pdf-scroll" data-pdf="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf">
+        <div class="grad-artbook-loading">Loading CV preview...</div>
+      </div>
+      <div class="modal-actions">
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open in New Tab</a>
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" download="Rakesh_Malviya_S_3D_Artist_CV.pdf" class="btn btn-sm btn-primary">Download PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

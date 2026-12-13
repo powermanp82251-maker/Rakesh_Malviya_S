@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Works | Rakesh Malviya S Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="icons/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><img src="icons/logo.png" alt="Rakesh Malviya S Logo" decoding="async"></span>
+        <span class="brand-text">
+          <span class="brand-name">Rakesh Malviya S</span>
+          <span class="brand-role">3D Artist &amp; Animator</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="index.html#works" class="active">Works</a>
+        <a href="index.html#experience">Experience</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-cv>View CV</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="page-hero">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html#works">Works</a> <span>/</span> <span>2D Works</span></div>
+        <div class="section-header" style="margin-bottom: 0;">
+          <div>
+            <h1 class="page-title">2D Art &amp; Illustrations</h1>
+            <p class="section-subtitle">Digital paintings, character studies, concept frames, and multi-image 2D projects. Click any image to view full size.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" id="openStudio2dBtn" class="btn btn-sm btn-ghost" style="display: none;">+ Manage 2D (Owner)</button>
+            <a href="https://www.instagram.com/tsukino_kitai/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">@tsukino_kitai ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="filter-bar">
+        <div class="chip-group" role="tablist" aria-label="2D artwork categories">
+          <button type="button" class="filter-chip active" data-filter="all">All</button>
+          <button type="button" class="filter-chip" data-filter="Illustration">Illustration</button>
+          <button type="button" class="filter-chip" data-filter="Character Art">Character Art</button>
+          <button type="button" class="filter-chip" data-filter="Concept & Storyboard">Concept &amp; Storyboard</button>
+          <button type="button" class="filter-chip" data-filter="Sketch">Sketch</button>
+          <button type="button" class="filter-chip" data-filter="Motion Design">Motion Design</button>
+        </div>
+        <span class="filter-count" id="filterCount">Showing 0 projects</span>
+      </div>
+
+      <section id="gallery2dGrid" class="projects2d-list" aria-label="2D Projects List"></section>
+
+      <div id="emptyState" class="empty-state">
+        <h3 style="font-family: var(--font-display); color: var(--text); margin-bottom: 6px;">No 2D projects added yet</h3>
+        <p>Projects follow the structure <strong>Project &rarr; Images &rarr; Title &amp; Description</strong>. Add your first project when ready.</p>
+        <button type="button" id="emptyStudioBtn" class="btn btn-sm btn-primary" style="display: none; margin-top: 16px;">+ Add Project 1</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Rakesh Malviya S — 3D Artist &amp; Animator</span>
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <button type="button" id="footerStudioBtn" class="copy-btn" style="display: none;">Owner 2D Studio</button>
+        <a href="index.html#works">← Back to Works</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 2D MULTI-IMAGE PROJECT VIEWER -->
+  <div id="viewer2dModal" class="as-viewer-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="v2dProjectTitle">
+    <div class="as-topbar">
+      <div class="as-topbar-left">
+        <button type="button" class="btn btn-sm btn-ghost" data-close-v2d>← Back to 2D Works</button>
+        <span id="v2dTopTitle" class="as-topbar-title">2D Project</span>
+        <span id="v2dTopMeta" class="as-topbar-meta"></span>
+      </div>
+      <div class="as-topbar-actions">
+        <a id="v2dExtLink" href="https://www.instagram.com/tsukino_kitai/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Instagram ↗</a>
+        <button type="button" class="btn btn-sm btn-primary" data-close-v2d>Close</button>
+      </div>
+    </div>
+
+    <div class="as-layout">
+      <div id="v2dMediaColumn" class="as-media-column">
+        <button type="button" id="v2dPrevBtn" class="as-nav-arrow as-nav-prev" aria-label="Previous 2D project">‹</button>
+        <button type="button" id="v2dNextBtn" class="as-nav-arrow as-nav-next" aria-label="Next 2D project">›</button>
+        <div id="v2dMediaStack" class="as-media-stack"></div>
+      </div>
+
+      <aside class="as-sidebar">
+        <div class="as-side-card">
+          <div class="as-artist-row">
+            <img src="icons/me.jpg" alt="Rakesh Malviya S" class="as-artist-avatar">
+            <div>
+              <div class="as-artist-name">Rakesh Malviya S</div>
+              <div class="as-artist-role">3D Artist &amp; Animator</div>
+            </div>
+          </div>
+          <a href="https://www.instagram.com/tsukino_kitai/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="width: 100%;">Follow @tsukino_kitai ↗</a>
+        </div>
+
+        <div class="as-side-card">
+          <span id="v2dCategoryTag" class="gallery-tag" style="display: inline-block; margin-bottom: 6px;"></span>
+          <h2 id="v2dProjectTitle" class="as-project-title">Title</h2>
+          <p id="v2dProjectDesc" class="as-project-desc"></p>
+          <div id="v2dProjectMeta" class="as-project-meta"></div>
+        </div>
+
+        <div class="as-side-card">
+          <h3 class="as-side-heading">Tools Used</h3>
+          <div id="v2dToolsList" class="as-tag-list"></div>
+        </div>
+
+        <div class="as-side-card">
+          <h3 class="as-side-heading">More 2D Projects</h3>
+          <div id="v2dMoreGrid" class="as-more-grid"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- OWNER-ONLY 2D PROJECT UPLOAD & MANAGER MODAL -->
+  <div id="studio2dModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="studio2dTitle">
+    <div class="studio-panel">
+      <div class="modal-header">
+        <div>
+          <span id="studio2dTitle" class="modal-title">Owner 2D Studio — Upload &amp; Group Projects</span>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Local-only manager: saves uploaded images into <code>2d_works/uploads/</code> and updates <code>2d_works/projects_2d.js</code>.</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-studio2d>Close</button>
+      </div>
+
+      <div class="studio-scroll">
+        <form id="studio2dForm" class="studio-form">
+          <div class="studio-row-2">
+            <div class="studio-field">
+              <label for="stTargetMode">1. Project</label>
+              <select id="stTargetMode" class="studio-select">
+                <option value="__new__">+ Create New Project</option>
+              </select>
+            </div>
+            <div class="studio-field">
+              <label for="stCategory">Category</label>
+              <select id="stCategory" class="studio-select">
+                <option value="Illustration">Illustration</option>
+                <option value="Character Art">Character Art</option>
+                <option value="Concept & Storyboard">Concept &amp; Storyboard</option>
+                <option value="Sketch">Sketch</option>
+                <option value="Motion Design">Motion Design</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="studio-dropzone">
+            <label for="stFileInput" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent);">2. Images (upload 1 or multiple for this project)</label>
+            <input id="stFileInput" type="file" accept="image/*" multiple>
+            <div id="stImagesList" class="studio-img-list"></div>
+          </div>
+
+          <div class="studio-field">
+            <label for="stTitle">3. Title of the Project</label>
+            <input id="stTitle" type="text" class="studio-input" placeholder="Project 1 — Character Concept" required>
+          </div>
+
+          <div class="studio-field">
+            <label for="stDescription">Description of the Project</label>
+            <textarea id="stDescription" class="studio-textarea" placeholder="Describe this project, concept, process, or story..."></textarea>
+          </div>
+
+          <div class="studio-row-2">
+            <div class="studio-field">
+              <label for="stTools">Tools Used</label>
+              <input id="stTools" type="text" class="studio-input" value="Photoshop, Krita" placeholder="Photoshop, Krita">
+            </div>
+            <div class="studio-field">
+              <label for="stLink">Post Link (Optional)</label>
+              <input id="stLink" type="url" class="studio-input" placeholder="https://www.instagram.com/...">
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <span id="studioStatus" class="studio-status"></span>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" id="stExportBtn" class="btn btn-sm btn-ghost">Export projects_2d.js</button>
+              <button type="submit" class="btn btn-sm btn-primary">Save Project to Site</button>
+            </div>
+          </div>
+        </form>
+
+        <div>
+          <h3 class="as-side-heading">Existing 2D Projects</h3>
+          <div id="stExistingList" class="studio-existing-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightboxModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-panel">
+      <div class="modal-header">
+        <span id="lightboxTitle" class="modal-title">Preview</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-lightbox>Close</button>
+      </div>
+      <div id="lightboxBody" class="lightbox-media"></div>
+    </div>
+  </div>
+
+  <!-- CV MODAL -->
+  <div id="cvModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span id="cvModalTitle" class="modal-title">Rakesh Malviya S — Curriculum Vitae</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-cv>Close</button>
+      </div>
+      <div id="cvPdfPages" class="cv-pdf-scroll" data-pdf="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf">
+        <div class="grad-artbook-loading">Loading CV preview...</div>
+      </div>
+      <div class="modal-actions">
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open in New Tab</a>
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" download="Rakesh_Malviya_S_3D_Artist_CV.pdf" class="btn btn-sm btn-primary">Download PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="2d_works/projects_2d.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

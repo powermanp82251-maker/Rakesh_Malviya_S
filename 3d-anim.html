@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Animation | Rakesh Malviya S Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="icons/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><img src="icons/logo.png" alt="Rakesh Malviya S Logo" decoding="async"></span>
+        <span class="brand-text">
+          <span class="brand-name">Rakesh Malviya S</span>
+          <span class="brand-role">3D Artist &amp; Animator</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="index.html#works" class="active">Works</a>
+        <a href="index.html#experience">Experience</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-cv>View CV</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="page-hero">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html#works">Works</a> <span>/</span> <span>3D Animation</span></div>
+        <div class="section-header" style="margin-bottom: 0;">
+          <div>
+            <h1 class="page-title">3D Animation Reels</h1>
+            <p class="section-subtitle">Graduation short film, vehicle rigging, acting studies, body mechanics, and locomotion cycles.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="3d-work.html" class="btn btn-sm btn-ghost">View 3D Models →</a>
+            <a href="https://www.youtube.com/@tsukinokitai" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">YouTube Channel ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- HERO: BEDTIME GRADUATION PROJECT (HOVER TO PREVIEW, CLICK TO OPEN SHOWCASE WINDOW) -->
+      <section class="anim-hero-card" data-hover-video data-open-graduation>
+        <div class="anim-hero-media">
+          <video muted loop playsinline preload="none" poster="https://cdna.artstation.com/p/assets/videos/images/101/736/738/large/rakesh-malviya-s-maxresdefault.jpg?1787201996">
+            <source src="3d_anim/Graduation/Graduation__PRO_FINAL_IG.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="anim-hero-overlay">
+          <span class="section-kicker" style="margin-bottom: 6px;">Featured Graduation Film · Hover to Preview</span>
+          <h2>BedTime — Rakesh Malviya S</h2>
+          <p>
+            My Graduation Project — a short 3D animated film developed end-to-end (assets, environments, modeling, texturing, animation, lighting &amp; rendering) exploring the bond between a 3D artist and his father.
+          </p>
+          <div class="anim-hero-actions">
+            <button type="button" class="btn btn-sm btn-primary" data-open-graduation>Open Graduation Showcase ▶</button>
+            <a href="https://www.artstation.com/artwork/QxnRPd" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">ArtStation ↗</a>
+            <a href="https://youtu.be/8yITSVnR3Ho" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">YouTube ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="reel-stack">
+        <!-- 1. KOENIGSEGG ONE:1 ANIMATION -->
+        <article class="reel-card">
+          <div class="reel-video">
+            <video muted loop playsinline preload="metadata" poster="3d_works/artstation/koenigsegg-wide.webp">
+              <source src="3d_anim/koenigsegg.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="reel-info">
+            <div class="reel-index">Reel 01 · Vehicle Rigging &amp; Camera</div>
+            <h2>Koenigsegg One:1 Animation</h2>
+            <p>Showcases the Koenigsegg One:1 in a dynamic environment designed to capture hypercar velocity and presence. The vehicle was rigged and animated alongside deliberate camera choreography and environmental pacing.</p>
+            <div class="reel-credit">Model credit: jkazulyblanco (Sketchfab)</div>
+          </div>
+        </article>
+
+        <!-- 2. BALL AND TAIL ANIMATION -->
+        <article class="reel-card reverse">
+          <div class="reel-video">
+            <video muted loop playsinline preload="metadata">
+              <source src="3d_anim/Ball_And_Tail_Anim.mov" type="video/quicktime">
+              <source src="3d_anim/Ball_And_Tail_Anim.mov">
+            </video>
+          </div>
+          <div class="reel-info">
+            <div class="reel-index">Reel 02 · 12 Principles Study</div>
+            <h2>Ball and Tail Animation</h2>
+            <p>A core practice exercise focusing on timing, spacing, squash-and-stretch, and overlapping follow-through. Navigating environmental obstacles required tight arc control so the motion reads naturally.</p>
+          </div>
+        </article>
+
+        <!-- 3. MR. JU ACTING -->
+        <article class="reel-card">
+          <div class="reel-video">
+            <video muted loop playsinline preload="metadata">
+              <source src="3d_anim/Mr_Ju_act_Reaction.mov" type="video/quicktime">
+              <source src="3d_anim/Mr_Ju_act_Reaction.mov">
+            </video>
+          </div>
+          <div class="reel-info">
+            <div class="reel-index">Reel 03 · Object Acting</div>
+            <h2>Mr. JU Acting</h2>
+            <p>A simple juice carton treated as a full character expressing emotion and intent without any facial rig—demonstrating physical storytelling, anticipation, and personality purely through silhouette and motion.</p>
+          </div>
+        </article>
+
+        <!-- 4. DASH JABBING -->
+        <article class="reel-card reverse">
+          <div class="reel-video">
+            <video muted loop playsinline preload="metadata">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/362/dash-jabbing.mp4" type="video/mp4">
+              <source src="3d_anim/Dash_Jabbing.mov" type="video/quicktime">
+            </video>
+          </div>
+          <div class="reel-info">
+            <div class="reel-index">Reel 04 · Combat &amp; Exaggeration</div>
+            <h2>Dash Jabbing</h2>
+            <p>Body mechanics and acting study exploring punch anticipation, exaggeration, follow-through, and subtle secondary settles that keep a character alive between key beats.</p>
+          </div>
+        </article>
+
+        <!-- 5. DASH WEIGHT TRAINING EXERCISE -->
+        <article class="reel-card">
+          <div class="reel-video">
+            <video muted loop playsinline preload="metadata">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/352/dash-wta.mp4" type="video/mp4">
+              <source src="3d_anim/DASH_WTA.mov" type="video/quicktime">
+            </video>
+          </div>
+          <div class="reel-info">
+            <div class="reel-index">Reel 05 · Weight &amp; Balance</div>
+            <h2>Dash Weight Training Exercise</h2>
+            <p>A heavy-lift body mechanics exercise focused on communicating real mass, center-of-gravity shifts, counter-balance, and physical strain through timing and pose clarity.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- 6. CYCLES -->
+      <section class="section" style="padding-bottom: 0;">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Reel 06 · Locomotion Studies</span>
+            <h2 class="section-title">Cycles</h2>
+            <p class="section-subtitle">Walk and run cycle animations exploring body mechanics, weight distribution, balance, and natural character movement in Maya.</p>
+          </div>
+          <a href="https://www.artstation.com/artwork/Ao95nW" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">View Cycles on ArtStation ↗</a>
+        </div>
+
+        <div class="cycles-grid">
+          <div class="cycle-card">
+            <video muted loop playsinline preload="metadata" poster="https://cdna.artstation.com/p/assets/video_clips/images/100/774/368/large/rakesh-malviya-s-thumb.jpg?1784021971">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/512/walk-dash-slipscrn.mp4" type="video/mp4">
+            </video>
+            <div class="cycle-card-label">Walk Cycle — Split Screen</div>
+          </div>
+
+          <div class="cycle-card">
+            <video muted loop playsinline preload="metadata" poster="https://cdna.artstation.com/p/assets/video_clips/images/100/774/414/large/rakesh-malviya-s-thumb.jpg?1784022053">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/519/dash-walkcycle-prog.mp4" type="video/mp4">
+            </video>
+            <div class="cycle-card-label">Walk Cycle — Progression</div>
+          </div>
+
+          <div class="cycle-card">
+            <video muted loop playsinline preload="metadata" poster="https://cdnb.artstation.com/p/assets/video_clips/images/100/774/359/large/rakesh-malviya-s-thumb.jpg?1784021947">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/511/run-dash-sliptscrn.mp4" type="video/mp4">
+            </video>
+            <div class="cycle-card-label">Run Cycle — Split Screen</div>
+          </div>
+
+          <div class="cycle-card">
+            <video muted loop playsinline preload="metadata" poster="https://cdnb.artstation.com/p/assets/video_clips/images/100/774/395/large/rakesh-malviya-s-thumb.jpg?1784022019">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/515/dash-runcycle-prog.mp4" type="video/mp4">
+            </video>
+            <div class="cycle-card-label">Run Cycle — Progression</div>
+          </div>
+
+          <div class="cycle-card">
+            <video muted loop playsinline preload="metadata" poster="https://cdna.artstation.com/p/assets/video_clips/images/100/774/338/large/rakesh-malviya-s-thumb.jpg?1784022307">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/508/narutorun.mp4" type="video/mp4">
+            </video>
+            <div class="cycle-card-label">Naruto Run Cycle</div>
+          </div>
+
+          <div class="cycle-card">
+            <video muted loop playsinline preload="metadata" poster="https://cdnb.artstation.com/p/assets/video_clips/images/100/774/381/large/rakesh-malviya-s-thumb.jpg?1784021993">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/514/tsuki-squat-jump.mp4" type="video/mp4">
+            </video>
+            <div class="cycle-card-label">Squat Jump Study</div>
+          </div>
+
+          <div class="cycle-card">
+            <video muted loop playsinline preload="metadata" poster="https://cdna.artstation.com/p/assets/video_clips/images/100/774/434/large/rakesh-malviya-s-thumb.jpg?1784022090">
+              <source src="https://cdn.artstation.com/p/video_sources/003/378/521/circut-run.mp4" type="video/mp4">
+            </video>
+            <div class="cycle-card-label">Circuit Run Cycle</div>
+          </div>
+        </div>
+      </section>
+
+      <div style="margin-top: 40px; display: flex; justify-content: center;">
+        <a href="index.html#works" class="btn btn-ghost">← Back to Works</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Rakesh Malviya S — 3D Artist &amp; Animator</span>
+      <a href="3d-work.html">Next: 3D Works →</a>
+    </div>
+  </footer>
+
+  <!-- GRADUATION PROJECT SHOWCASE WINDOW (VIDEO TOP -> ARTBOOK PDF -> BEDTIME IMAGE) -->
+  <div id="gradModal" class="as-viewer-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gradModalTitle">
+    <div class="as-topbar">
+      <div class="as-topbar-left">
+        <button type="button" class="btn btn-sm btn-ghost" data-close-grad>← Back to 3D Animation</button>
+        <span id="gradModalTitle" class="as-topbar-title">BedTime — Graduation Project</span>
+        <span class="as-topbar-meta">Film · Art Book · Concept Art</span>
+      </div>
+      <div class="as-topbar-actions">
+        <a href="https://www.artstation.com/artwork/QxnRPd" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">ArtStation ↗</a>
+        <a href="https://youtu.be/8yITSVnR3Ho" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">YouTube ↗</a>
+        <button type="button" class="btn btn-sm btn-primary" data-close-grad>Close</button>
+      </div>
+    </div>
+
+    <div id="gradScrollBody" class="grad-scroll">
+      <div class="grad-container">
+        <!-- 1. TOP: FILM VIDEO -->
+        <section class="grad-video-stage">
+          <div id="gradVideoBox" class="grad-video-box" data-yt-embed="https://www.youtube.com/embed/8yITSVnR3Ho">
+            <video id="gradVideo" playsinline preload="metadata" poster="https://cdna.artstation.com/p/assets/videos/images/101/736/738/large/rakesh-malviya-s-maxresdefault.jpg?1787201996">
+              <source src="3d_anim/Graduation/Graduation__PRO_FINAL_IG.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="grad-video-bar">
+            <div>
+              <strong style="font-family: var(--font-display);">BedTime — Short 3D Animated Film</strong>
+              <div id="gradVideoStatus" class="grad-video-status">Playing · Pauses automatically when you scroll down</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" id="gradPlayToggle" class="btn btn-sm btn-ghost">Pause</button>
+              <button type="button" id="gradMuteToggle" class="btn btn-sm btn-ghost">Mute</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MIDDLE: BEDTIME ILLUSTRATION -->
+        <section class="grad-section-card">
+          <div class="grad-section-head">
+            <div>
+              <span class="section-kicker" style="margin-bottom: 4px;">Concept &amp; Keyframe Artwork</span>
+              <h2 style="font-family: var(--font-display); font-size: 1.4rem;">BedTime — Illustration</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" data-lightbox-src="3d_anim/Graduation/BedTime.png" data-lightbox-type="image" data-lightbox-title="BedTime — Concept &amp; Keyframe Artwork">Fullscreen ⤢</button>
+          </div>
+          <div class="grad-poster-frame" data-lightbox-src="3d_anim/Graduation/BedTime.png" data-lightbox-type="image" data-lightbox-title="BedTime — Concept &amp; Keyframe Artwork">
+            <img src="3d_anim/Graduation/BedTime.png" alt="BedTime Concept Artwork" loading="lazy" decoding="async">
+          </div>
+        </section>
+
+        <!-- 3. BOTTOM: ART BOOK PDF (FULL PREVIEW WITHOUT BROWSER TOOLBAR/SIDEBAR) -->
+        <section class="grad-section-card">
+          <div class="grad-section-head">
+            <div>
+              <span class="section-kicker" style="margin-bottom: 4px;">Story &amp; Visual Development</span>
+              <h2 style="font-family: var(--font-display); font-size: 1.4rem;">BedTime — Art Book</h2>
+              <div id="gradArtBookMeta" class="grad-video-status" style="margin-top: 4px;">Loading full preview...</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href="3d_anim/Graduation/final/Story_BEDTIME.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Story PDF ↗</a>
+              <a href="3d_anim/Graduation/final/Script.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Script PDF ↗</a>
+              <a href="3d_anim/Graduation/ARTBook.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open Art Book ↗</a>
+              <a href="3d_anim/Graduation/ARTBook.pdf" download="BedTime_ArtBook.pdf" class="btn btn-sm btn-primary">Download Art Book</a>
+            </div>
+          </div>
+          <div id="gradArtBookPages" class="grad-artbook-pages" data-pdf="3d_anim/Graduation/ARTBook.pdf">
+            <div class="grad-artbook-loading">Loading Art Book pages...</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightboxModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-panel">
+      <div class="modal-header">
+        <span id="lightboxTitle" class="modal-title">Preview</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-lightbox>Close</button>
+      </div>
+      <div id="lightboxBody" class="lightbox-media"></div>
+    </div>
+  </div>
+
+  <!-- CV MODAL -->
+  <div id="cvModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span id="cvModalTitle" class="modal-title">Rakesh Malviya S — Curriculum Vitae</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-cv>Close</button>
+      </div>
+      <div id="cvPdfPages" class="cv-pdf-scroll" data-pdf="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf">
+        <div class="grad-artbook-loading">Loading CV preview...</div>
+      </div>
+      <div class="modal-actions">
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open in New Tab</a>
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" download="Rakesh_Malviya_S_3D_Artist_CV.pdf" class="btn btn-sm btn-primary">Download PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

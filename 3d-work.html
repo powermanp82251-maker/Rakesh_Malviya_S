@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Works | Rakesh Malviya S Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="icons/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><img src="icons/logo.png" alt="Rakesh Malviya S Logo" decoding="async"></span>
+        <span class="brand-text">
+          <span class="brand-name">Rakesh Malviya S</span>
+          <span class="brand-role">3D Artist &amp; Animator</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="index.html#works" class="active">Works</a>
+        <a href="index.html#experience">Experience</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-cv>View CV</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="page-hero">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html#works">Works</a> <span>/</span> <span>3D Works</span></div>
+        <div class="section-header" style="margin-bottom: 0;">
+          <div>
+            <h1 class="page-title">3D Works &amp; Models</h1>
+            <p class="section-subtitle">Click any project to open the full ArtStation-style breakdown — multi-angle renders, turntables, software used, and tags.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="3d-anim.html" class="btn btn-sm btn-ghost">Looking for 3D Animation? →</a>
+            <a href="https://www.artstation.com/rakesh_malviya" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">ArtStation Profile ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="filter-bar">
+        <div class="chip-group" role="tablist" aria-label="3D model categories">
+          <button type="button" class="filter-chip active" data-filter="all">All</button>
+          <button type="button" class="filter-chip" data-filter="game-props">Game Props</button>
+          <button type="button" class="filter-chip" data-filter="environment">Environment</button>
+          <button type="button" class="filter-chip" data-filter="character">Character Art</button>
+          <button type="button" class="filter-chip" data-filter="automotive">Automotive</button>
+          <button type="button" class="filter-chip" data-filter="product">Product Modelling</button>
+        </div>
+        <span class="filter-count" id="filterCount">Showing 18 projects</span>
+      </div>
+
+      <section id="galleryGrid" class="gallery-grid" aria-label="3D Projects Grid"></section>
+
+      <div id="emptyState" class="empty-state">
+        <h3 style="font-family: var(--font-display); color: var(--text); margin-bottom: 6px;">No projects matched this filter</h3>
+        <p>Select another category or visit <a href="https://www.artstation.com/rakesh_malviya" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">ArtStation</a> for full breakdowns.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Rakesh Malviya S — 3D Artist &amp; Animator</span>
+      <a href="3d-anim.html">Next: 3D Animation →</a>
+    </div>
+  </footer>
+
+  <!-- ARTSTATION-STYLE PROJECT VIEWER -->
+  <div id="asViewerModal" class="as-viewer-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="asProjectTitle">
+    <div class="as-topbar">
+      <div class="as-topbar-left">
+        <button type="button" class="btn btn-sm btn-ghost" data-close-as>← Back to 3D Works</button>
+        <span id="asTopTitle" class="as-topbar-title">Project</span>
+        <span id="asTopMeta" class="as-topbar-meta"></span>
+      </div>
+      <div class="as-topbar-actions">
+        <a id="asOpenOriginal" href="https://www.artstation.com/rakesh_malviya" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open on ArtStation ↗</a>
+        <button type="button" class="btn btn-sm btn-primary" data-close-as>Close</button>
+      </div>
+    </div>
+
+    <div class="as-layout">
+      <div id="asMediaColumn" class="as-media-column">
+        <button type="button" id="asPrevBtn" class="as-nav-arrow as-nav-prev" aria-label="Previous project">‹</button>
+        <button type="button" id="asNextBtn" class="as-nav-arrow as-nav-next" aria-label="Next project">›</button>
+        <div id="asMediaStack" class="as-media-stack"></div>
+      </div>
+
+      <aside class="as-sidebar">
+        <div class="as-side-card">
+          <div class="as-artist-row">
+            <img src="icons/me.jpg" alt="Rakesh Malviya S" class="as-artist-avatar">
+            <div>
+              <div class="as-artist-name">Rakesh Malviya S</div>
+              <div class="as-artist-role">3D Artist &amp; Animator</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="https://www.artstation.com/rakesh_malviya" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="flex: 1;">ArtStation ↗</a>
+            <button type="button" id="asCopyLinkBtn" class="btn btn-sm btn-ghost" style="flex: 1;">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="as-side-card">
+          <h2 id="asProjectTitle" class="as-project-title">Project Title</h2>
+          <p id="asProjectDesc" class="as-project-desc"></p>
+          <button type="button" id="asShowMoreBtn" class="as-show-more">Show more</button>
+          <div id="asProjectMeta" class="as-project-meta"></div>
+        </div>
+
+        <div class="as-side-card">
+          <h3 class="as-side-heading">Software Used</h3>
+          <div id="asSoftwareList" class="as-software-list"></div>
+        </div>
+
+        <div class="as-side-card">
+          <h3 class="as-side-heading">Tags</h3>
+          <div id="asTagList" class="as-tag-list"></div>
+        </div>
+
+        <div class="as-side-card">
+          <h3 class="as-side-heading">More by Rakesh Malviya S</h3>
+          <div id="asMoreGrid" class="as-more-grid"></div>
+        </div>
+
+        <div class="as-kbd-hint">
+          <span>← / → Switch project</span>
+          <span>Esc Close</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightboxModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-panel">
+      <div class="modal-header">
+        <span id="lightboxTitle" class="modal-title">Preview</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-lightbox>Close</button>
+      </div>
+      <div id="lightboxBody" class="lightbox-media"></div>
+    </div>
+  </div>
+
+  <!-- CV MODAL -->
+  <div id="cvModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span id="cvModalTitle" class="modal-title">Rakesh Malviya S — Curriculum Vitae</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-cv>Close</button>
+      </div>
+      <div id="cvPdfPages" class="cv-pdf-scroll" data-pdf="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf">
+        <div class="grad-artbook-loading">Loading CV preview...</div>
+      </div>
+      <div class="modal-actions">
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open in New Tab</a>
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" download="Rakesh_Malviya_S_3D_Artist_CV.pdf" class="btn btn-sm btn-primary">Download PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="3d_works/projects_data.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

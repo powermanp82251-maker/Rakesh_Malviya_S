@@ -1,0 +1,6 @@
+# Large local-only file (> 100 MB GitHub limit); live site uses YouTube showcase embed
+3d_anim/Graduation/Graduation__PRO_FINAL_IG.mp4
+
+.DS_Store
+Thumbs.db
+*.tmp

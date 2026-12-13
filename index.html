@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rakesh Malviya S | 3D Artist &amp; Animator</title>
+  <meta name="description" content="Portfolio of Rakesh Malviya S — 3D Artist & Animator specializing in 3D animation, modeling, sculpting, texturing, and rendering.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="icons/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark"><img src="icons/logo.png" alt="Rakesh Malviya S Logo" decoding="async"></span>
+        <span class="brand-text">
+          <span class="brand-name">Rakesh Malviya S</span>
+          <span class="brand-role">3D Artist &amp; Animator</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#top" class="active">Home</a>
+        <a href="#works">Works</a>
+        <a href="#experience">Experience</a>
+        <a href="#tools">Tools</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-cv>View CV</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- HERO -->
+    <section class="container hero-stage">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-grid-bg"></div>
+        <canvas id="heroParticles" class="hero-particles"></canvas>
+      </div>
+      <div class="hero-grid">
+        <div>
+          <span class="status-pill"><span class="status-dot"></span> Open for Games &amp; Film Projects</span>
+          <h1 class="hero-title">Your Idea to <span class="accent">My Execution</span>.</h1>
+          <div class="hero-role-ticker" aria-label="Specialties"><span id="heroTypewriter">3D Artist &amp; Animator</span><span class="typewriter-caret" aria-hidden="true"></span></div>
+          <p class="hero-desc">
+            I'm <strong>Rakesh Malviya S</strong>, a 3D Artist &amp; Animator specializing in character &amp; vehicle animation, modeling, sculpting, texturing, and rendering for games and film.
+          </p>
+          <div class="hero-cta">
+            <a href="#works" class="btn btn-primary">Explore Works</a>
+            <button type="button" class="btn btn-ghost" data-open-cv>Download CV</button>
+          </div>
+
+          <div class="hero-metrics">
+            <a href="https://elyndorinteractive.in/" target="_blank" rel="noopener noreferrer" class="metric-link">
+              <div class="metric-value">Lead 3D Artist ↗</div>
+              <div class="metric-label">Elyndor Interactive · Freelance</div>
+            </a>
+            <div>
+              <div class="metric-value">B.V.A. Game Art</div>
+              <div class="metric-label">Animaster Design College · 2026</div>
+            </div>
+            <div>
+              <div class="metric-value">10+ Pipeline Tools</div>
+              <div class="metric-label">Maya, ZBrush, Substance, Unreal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-portrait-card">
+          <div class="hero-portrait-wrap">
+            <img src="icons/me.jpg" alt="Portrait of Rakesh Malviya S" decoding="async">
+          </div>
+          <div class="hero-portrait-caption">
+            <span>@tsukino_kitai</span>
+            <span>Bengaluru / India</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKS SECTION (SCROLL TARGET FROM NAVBAR) -->
+    <section class="section" id="works">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Portfolio</span>
+            <h2 class="section-title">My Works</h2>
+            <p class="section-subtitle">Select a discipline below to open its dedicated gallery — 3D Models, 3D Animation Reels, or 2D Art.</p>
+          </div>
+          <a href="https://drive.google.com/drive/folders/159vD-l0edHZS8f7zNzjKJ-2Y51AO8Bhy?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Unpublished Works ↗</a>
+        </div>
+
+        <div class="bento-works">
+          <a href="3d-work.html" class="showcase-tile">
+            <div class="showcase-media">
+              <img src="3d_works/3d-preview.png" alt="3D Works &amp; Models Preview" loading="lazy" decoding="async">
+              <span class="showcase-badge">01 · ArtStation 3D Models</span>
+            </div>
+            <div class="showcase-body">
+              <div>
+                <h3>3D Works &amp; Models</h3>
+                <p>Game props, weapons, characters, automotive &amp; environments.</p>
+              </div>
+              <span class="arrow-circle">→</span>
+            </div>
+          </a>
+
+          <a href="3d-anim.html" class="showcase-tile" data-hover-video>
+            <div class="showcase-media">
+              <video muted loop playsinline preload="none" poster="3d_works/artstation/koenigsegg-wide.webp">
+                <source src="3d_anim/koenigsegg.mp4" type="video/mp4">
+              </video>
+              <span class="showcase-badge">02 · Hover to Preview</span>
+            </div>
+            <div class="showcase-body">
+              <div>
+                <h3>3D Animation</h3>
+                <p>Vehicle rigging, character acting, body mechanics &amp; weight studies.</p>
+              </div>
+              <span class="arrow-circle">→</span>
+            </div>
+          </a>
+
+          <a href="2d-work.html" class="showcase-tile">
+            <div class="showcase-media">
+              <img src="2d_works/2d-preview.png" alt="Ronin Beneath the Sakura 2D Illustration" loading="lazy" decoding="async">
+              <span class="showcase-badge">03 · Multi-Image Projects</span>
+            </div>
+            <div class="showcase-body">
+              <div>
+                <h3>2D Works</h3>
+                <p>Digital paintings, character studies &amp; concept illustrations.</p>
+              </div>
+              <span class="arrow-circle">→</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT + EXPERIENCE & EDUCATION -->
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Background</span>
+            <h2 class="section-title">About, Experience &amp; Education</h2>
+          </div>
+          <a href="resume.html" class="btn btn-sm btn-ghost">Full Resume Page</a>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <span class="section-kicker">Profile</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 14px;">Blending Technical Precision with Artistic Vision</h3>
+            <p class="about-copy">
+              3D Artist specializing in 3D Modeling, Texturing, and 3D Animation, with experience in sculpting, rendering, lighting, and asset creation. I also apply foundational 2D skills such as sketching and storyboarding to plan, refine, and enhance my creative process. Passionate about creating characters, environments, and interactive experiences, with a strong focus on games while contributing to film and animation projects.
+            </p>
+            <div class="meta-chips">
+              <span class="meta-chip">English</span>
+              <span class="meta-chip">Hindi</span>
+              <span class="meta-chip">Kannada</span>
+              <span class="meta-chip">Rajasthani</span>
+              <span class="meta-chip">Digital Art · Gaming · Crafting</span>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-top">
+                <a href="https://elyndorinteractive.in/" target="_blank" rel="noopener noreferrer" class="timeline-role timeline-link">Lead 3D Artist (Freelance) ↗</a>
+                <span class="timeline-date">Aug 2026 – Present</span>
+              </div>
+              <p class="timeline-org"><a href="https://elyndorinteractive.in/" target="_blank" rel="noopener noreferrer" class="org-link">Elyndor Interactive</a>, Nashik (Remote)</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-top">
+                <span class="timeline-role">3D Artist</span>
+                <span class="timeline-date">Aug 2026 – Oct 2026</span>
+              </div>
+              <p class="timeline-org">Apex Pixel Studio, Patna (Remote)</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-top">
+                <span class="timeline-role">3D Artist (Intern)</span>
+                <span class="timeline-date">Dec 2025 – Apr 2026</span>
+              </div>
+              <p class="timeline-org"><a href="https://elyndorinteractive.in/" target="_blank" rel="noopener noreferrer" class="org-link">Elyndor Interactive</a>, Nashik · Project: Kaali</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-top">
+                <span class="timeline-role">Guest Faculty — AI Tools &amp; Digital Creativity</span>
+                <span class="timeline-date">Jun 2025 – Feb 2026</span>
+              </div>
+              <p class="timeline-org">Narayana e-Techno School</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-top">
+                <span class="timeline-role">B.V.A. Animation and Game Art</span>
+                <span class="timeline-date">Aug 2022 – Jul 2026</span>
+              </div>
+              <p class="timeline-org">Animaster Design College</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLS & TECHNICAL SKILLS -->
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Pipeline</span>
+            <h2 class="section-title">Tools &amp; Technical Skills</h2>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 18px;">Software Known</h3>
+            <div class="tools-grid">
+              <div class="tool-item"><img src="icons/Maya.png" alt="Autodesk Maya" loading="lazy" decoding="async"><span>Autodesk Maya</span></div>
+              <div class="tool-item"><img src="icons/Photoshop.png" alt="Photoshop" loading="lazy" decoding="async"><span>Photoshop</span></div>
+              <div class="tool-item"><img src="icons/Substance_Painter.png" alt="Substance Painter 3D" loading="lazy" decoding="async"><span>Substance Painter</span></div>
+              <div class="tool-item"><img src="icons/Marmoset_Toolbag.png" alt="Marmoset Toolbag" loading="lazy" decoding="async"><span>Marmoset Toolbag</span></div>
+              <div class="tool-item"><img src="icons/ZBrush.png" alt="ZBrush" loading="lazy" decoding="async"><span>ZBrush</span></div>
+              <div class="tool-item"><img src="icons/Krita.png" alt="Krita" loading="lazy" decoding="async"><span>Krita</span></div>
+              <div class="tool-item"><img src="icons/Unity.png" alt="Unity" class="icon-light" loading="lazy" decoding="async"><span>Unity</span></div>
+              <div class="tool-item"><img src="icons/Unreal.png" alt="Unreal Engine" class="icon-circle" loading="lazy" decoding="async"><span>Unreal Engine</span></div>
+              <div class="tool-item"><img src="icons/After_Effects.png" alt="After Effects" loading="lazy" decoding="async"><span>After Effects</span></div>
+              <div class="tool-item"><img src="icons/Premiere_Pro.png" alt="Premiere Pro" loading="lazy" decoding="async"><span>Premiere Pro</span></div>
+              <div class="tool-item"><img src="icons/Antigravity.png" alt="Antigravity" loading="lazy" decoding="async"><span>Antigravity</span></div>
+              <div class="tool-item"><img src="icons/Canva.png" alt="Canva" class="icon-rounded" loading="lazy" decoding="async"><span>Canva</span></div>
+              <div class="tool-item"><img src="icons/Blender.png" alt="Blender" loading="lazy" decoding="async"><span>Blender</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 18px;">Core Specialties</h3>
+            <ul class="skills-list">
+              <li class="skill-pill">Game Asset Creation</li>
+              <li class="skill-pill">3D Modeling</li>
+              <li class="skill-pill">Texturing &amp; Lookdev</li>
+              <li class="skill-pill">Sculpting</li>
+              <li class="skill-pill">3D Animation</li>
+              <li class="skill-pill">Lighting &amp; Rendering</li>
+              <li class="skill-pill">2D Art</li>
+              <li class="skill-pill">Storyboarding</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-card">
+          <div>
+            <span class="section-kicker">Let’s Connect</span>
+            <h2 class="section-title" style="margin-bottom: 12px;">Open for collaborations, internships &amp; freelance work.</h2>
+            <p class="section-subtitle" style="margin-bottom: 24px;">
+              Looking for a 3D Artist or Animator? Reach out directly via email or explore my breakdowns on ArtStation, YouTube, LinkedIn, and Instagram.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <button type="button" class="btn btn-primary" data-open-cv>Preview &amp; Download CV</button>
+              <a href="#works" class="btn btn-ghost">Browse Portfolio</a>
+            </div>
+          </div>
+
+          <div class="contact-links">
+            <div class="contact-row">
+              <div>
+                <div class="contact-label">Primary Email</div>
+                <a class="contact-value" href="mailto:rakeshmalviya471@gmail.com">rakeshmalviya471@gmail.com</a>
+              </div>
+              <button type="button" class="copy-btn" data-copy="rakeshmalviya471@gmail.com">Copy</button>
+            </div>
+
+            <div class="contact-row">
+              <div>
+                <div class="contact-label">Studio / Art Email</div>
+                <a class="contact-value" href="mailto:kitaitsukino@gmail.com">kitaitsukino@gmail.com</a>
+              </div>
+              <button type="button" class="copy-btn" data-copy="kitaitsukino@gmail.com">Copy</button>
+            </div>
+
+            <a class="contact-row" href="https://rakesh_malviya.artstation.com/" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="contact-label">ArtStation</div>
+                <div class="contact-value">rakesh_malviya.artstation.com</div>
+              </div>
+              <span>↗</span>
+            </a>
+
+            <a class="contact-row" href="https://www.linkedin.com/in/rakeshmalviya740/" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="contact-label">LinkedIn</div>
+                <div class="contact-value">linkedin.com/in/rakeshmalviya740</div>
+              </div>
+              <span>↗</span>
+            </a>
+
+            <a class="contact-row" href="https://www.instagram.com/tsukino_kitai" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="contact-label">Instagram</div>
+                <div class="contact-value">@tsukino_kitai</div>
+              </div>
+              <span>↗</span>
+            </a>
+
+            <a class="contact-row" href="https://www.youtube.com/@tsukinokitai" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="contact-label">YouTube</div>
+                <div class="contact-value">youtube.com/@tsukinokitai</div>
+              </div>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Rakesh Malviya S — 3D Artist &amp; Animator</span>
+      <span>Built for Games &amp; Film Showreels</span>
+    </div>
+  </footer>
+
+  <!-- CV MODAL -->
+  <div id="cvModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span id="cvModalTitle" class="modal-title">Rakesh Malviya S — Curriculum Vitae</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-cv>Close</button>
+      </div>
+      <div id="cvPdfPages" class="cv-pdf-scroll" data-pdf="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf">
+        <div class="grad-artbook-loading">Loading CV preview...</div>
+      </div>
+      <div class="modal-actions">
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open in New Tab</a>
+        <a href="Rakesh%20malviya%20s_3D_Artist_CV_1_11_26.pdf" download="Rakesh_Malviya_S_3D_Artist_CV.pdf" class="btn btn-sm btn-primary">Download PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
