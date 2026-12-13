@@ -388,11 +388,7 @@ window.PROJECTS_2D = [
         "link":  "",
         "images":  [
                        {
-                           "src":  "2d_works/uploads/doom_1797182962332_510.png",
-                           "caption":  ""
-                       },
-                       {
-                           "src":  "2d_works/uploads/iron_1797182962425_823.png",
+                           "src":  "2d_works/uploads/iron_doom_1797189757931_823.png",
                            "caption":  ""
                        }
                    ]
