@@ -1941,11 +1941,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 8d. Spring-Lag Custom Cursor, Card Mouse Spotlight, 3D Tilt & Magnetic Buttons
+  // 8d. Animated Flame Torch Cursor, Card Mouse Spotlight, 3D Tilt & Magnetic Buttons
   if (isFinePointer && !prefersReducedMotion) {
+    document.documentElement.classList.add("has-torch-cursor");
     const cursor = document.createElement("div");
     cursor.className = "custom-cursor";
     cursor.setAttribute("aria-hidden", "true");
+    cursor.innerHTML = `
+      <svg viewBox="0 0 34 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="torchWood" x1="12" y1="19" x2="26" y2="41" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8b5a2b"/>
+            <stop offset="100%" stop-color="#4a2c12"/>
+          </linearGradient>
+          <linearGradient id="flameOuter" x1="12" y1="2" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="55%" stop-color="#f97316"/>
+            <stop offset="100%" stop-color="#dc2626"/>
+          </linearGradient>
+        </defs>
+        <!-- Wooden Torch Handle angled like a handheld cursor -->
+        <path d="M13 19 L25 39 L21.5 41 L9.5 21 Z" fill="url(#torchWood)" stroke="#2b1808" stroke-width="1"/>
+        <ellipse cx="11.5" cy="19.5" rx="4.5" ry="2.4" transform="rotate(-28 11.5 19.5)" fill="#5c3a1a" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="0.9"/>
+        <!-- Animated Layered Flame -->
+        <g class="torch-flame">
+          <path d="M12 2 C15.8 7.5 18.2 12.2 16.5 16.4 C15.2 19.2 13.4 20.2 11.5 20.2 C8.5 20.2 6.8 17.8 6.8 14.5 C6.8 10.6 9.2 6.2 12 2 Z" fill="url(#flameOuter)"/>
+          <path d="M12 6.5 C14.3 10.2 15.2 13.5 14 16.4 C13.2 18.2 12.2 18.8 11.2 18.8 C9.4 18.8 8.4 17.1 8.4 14.9 C8.4 12.2 10 9.1 12 6.5 Z" fill="#fde047"/>
+          <path d="M11.8 11.2 C12.9 13.2 13.2 15.2 12.4 16.8 C11.9 17.6 11.1 17.8 10.5 17.2 C9.7 16.4 9.8 14.2 11.8 11.2 Z" fill="#fffbeb"/>
+        </g>
+      </svg>
+    `;
     document.body.appendChild(cursor);
 
     let targetX = -100;
@@ -1955,13 +1980,16 @@ document.addEventListener("DOMContentLoaded", () => {
     let cursorRaf = 0;
 
     const tickCursor = () => {
-      curX += (targetX - curX) * 0.22;
-      curY += (targetY - curY) * 0.22;
-      const sizeHalf = cursor.classList.contains("is-active") ? 24 : 16;
-      cursor.style.transform = `translate3d(${curX - sizeHalf}px, ${curY - sizeHalf}px, 0)`;
-      if (Math.abs(targetX - curX) > 0.2 || Math.abs(targetY - curY) > 0.2) {
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      curX += dx * 0.55;
+      curY += dy * 0.55;
+      const sway = Math.max(-14, Math.min(14, dx * 0.45));
+      cursor.style.transform = `translate3d(${curX - 12}px, ${curY - 3}px, 0) rotate(${sway.toFixed(1)}deg)`;
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
         cursorRaf = requestAnimationFrame(tickCursor);
       } else {
+        cursor.style.transform = `translate3d(${curX - 12}px, ${curY - 3}px, 0) rotate(0deg)`;
         cursorRaf = 0;
       }
     };
