@@ -1883,7 +1883,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const getDocHeight = () => Math.max(window.innerHeight, document.documentElement.scrollHeight);
     const maxSettledCount = () => (window.innerWidth < 720 ? 20 : 38);
-    const totalLeafCount = () => (window.innerWidth < 720 ? 28 : 52);
+    const totalLeafCount = () => (window.innerWidth < 720 ? 24 : 45);
 
     const getBinIdx = (x) => {
       const vw = Math.max(1, window.innerWidth);
