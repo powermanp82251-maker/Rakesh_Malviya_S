@@ -1876,6 +1876,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "rgba(217, 119, 6, 0.46)"
     ];
     const leaves = [];
+    const sparks = [];
     const PILE_BINS = 36;
     let pileBins = new Float32Array(PILE_BINS);
     let leafRaf = 0;
@@ -1941,7 +1942,10 @@ document.addEventListener("DOMContentLoaded", () => {
         settledAge: 0,
         restOffset: 0,
         alpha: 1,
-        fadingOut: false
+        fadingOut: false,
+        burning: false,
+        burn: 0,
+        burnDelay: 0
       };
     };
 
@@ -1960,6 +1964,21 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
 
+    const emitSparks = (x, y, count) => {
+      for (let i = 0; i < count; i += 1) {
+        if (sparks.length >= 90) sparks.shift();
+        sparks.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 1.8,
+          vy: -1.1 - Math.random() * 2.2,
+          r: 1.1 + Math.random() * 1.9,
+          life: 1,
+          decay: 0.02 + Math.random() * 0.025
+        });
+      }
+    };
+
     const drawLeaf = (lf, screenY) => {
       if (lf.alpha <= 0.01) return;
       lCtx.save();
@@ -1967,20 +1986,54 @@ document.addEventListener("DOMContentLoaded", () => {
       lCtx.translate(lf.x, screenY);
       lCtx.rotate(lf.rot);
       lCtx.beginPath();
-      const s = lf.size;
+      const s = lf.burning && lf.burn > 0 ? lf.size * Math.max(0.35, 1 - lf.burn * 0.55) : lf.size;
       lCtx.moveTo(0, -s);
       lCtx.quadraticCurveTo(s * 0.95, -s * 0.15, 0, s);
       lCtx.quadraticCurveTo(-s * 0.95, -s * 0.15, 0, -s);
-      lCtx.fillStyle = lf.color;
-      lCtx.fill();
-      lCtx.beginPath();
-      lCtx.moveTo(0, -s * 0.75);
-      lCtx.lineTo(0, s * 0.75);
-      lCtx.strokeStyle = "rgba(9, 12, 8, 0.35)";
-      lCtx.lineWidth = 0.8;
-      lCtx.stroke();
+      if (lf.burning && lf.burn > 0) {
+        lCtx.fillStyle = lf.burn < 0.35 ? "rgba(234, 88, 12, 0.9)" : "rgba(38, 24, 18, 0.85)";
+        lCtx.fill();
+        lCtx.strokeStyle = `rgba(253, 224, 71, ${Math.max(0, 1 - lf.burn)})`;
+        lCtx.lineWidth = 1.6;
+        lCtx.stroke();
+      } else {
+        lCtx.fillStyle = lf.color;
+        lCtx.fill();
+        lCtx.beginPath();
+        lCtx.moveTo(0, -s * 0.75);
+        lCtx.lineTo(0, s * 0.75);
+        lCtx.strokeStyle = "rgba(9, 12, 8, 0.35)";
+        lCtx.lineWidth = 0.8;
+        lCtx.stroke();
+      }
       lCtx.restore();
     };
+
+    // Click with the flame torch to burn leaves in the pile (or nearby mid-air leaves)
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("a, button, input, textarea, select")) return;
+      const clickX = e.clientX;
+      const clickDocY = e.clientY + window.scrollY;
+      let litAny = false;
+
+      leaves.forEach((lf) => {
+        if (lf.burning) return;
+        const dx = lf.x - clickX;
+        const dy = lf.y - clickDocY;
+        const dist = Math.hypot(dx, dy);
+        const radius = lf.settled ? 95 : 58;
+        if (dist <= radius) {
+          lf.burning = true;
+          lf.burn = 0;
+          lf.burnDelay = Math.floor(dist * 0.12);
+          litAny = true;
+        }
+      });
+
+      if (litAny) {
+        emitSparks(clickX, clickDocY, 12);
+      }
+    });
 
     // React to page scrolling: kick footer leaf pile on speed scroll & add wind drift
     let lastScrollY = window.scrollY;
@@ -2039,8 +2092,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
       for (let idx = 0; idx < leaves.length; idx += 1) {
         const lf = leaves[idx];
+        if (lf.burning) {
+          if (lf.burnDelay > 0) {
+            lf.burnDelay -= 1;
+          } else {
+            lf.burn += 0.025;
+            lf.alpha = Math.max(0, 1 - lf.burn * 1.05);
+            if (lf.burn < 0.7 && Math.random() < 0.35) {
+              emitSparks(lf.x, lf.y, 1);
+            }
+            if (lf.burn >= 1) {
+              leaves[idx] = makeLeaf("top");
+              needsRebuild = true;
+            }
+          }
+        }
         if (lf.settled) {
-          if (!lf.fadingOut) {
+          if (!lf.fadingOut && !lf.burning) {
             settledCount += 1;
             if (!oldestSettled || lf.settledAge > oldestSettled.settledAge) {
               oldestSettled = lf;
@@ -2048,7 +2116,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           lf.settledAge += 1;
           lf.y = docH - 6 - lf.restOffset;
-          if (lf.fadingOut) {
+          if (lf.fadingOut && !lf.burning) {
             lf.alpha -= 0.035;
             if (lf.alpha <= 0) {
               leaves[idx] = makeLeaf("top");
@@ -2099,6 +2167,28 @@ document.addEventListener("DOMContentLoaded", () => {
         oldestSettled.fadingOut = true;
       }
       if (needsRebuild) rebuildPileBins();
+
+      // Rising ember sparks from burning leaves
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const sp = sparks[i];
+        sp.x += sp.vx + Math.sin(leafTick * 0.1 + i) * 0.25;
+        sp.y += sp.vy;
+        sp.vy *= 0.985;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        const sy = sp.y - scrollY;
+        if (sy < -20 || sy > vh + 20) continue;
+        lCtx.save();
+        lCtx.globalAlpha = sp.life;
+        lCtx.beginPath();
+        lCtx.arc(sp.x, sy, sp.r, 0, Math.PI * 2);
+        lCtx.fillStyle = sp.life > 0.5 ? "#fde047" : "#f97316";
+        lCtx.fill();
+        lCtx.restore();
+      }
 
       leafRaf = requestAnimationFrame(animateLeaves);
     };
