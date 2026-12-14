@@ -1920,12 +1920,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const vh = window.innerHeight;
       const docH = getDocHeight();
       const scrollY = window.scrollY;
-      const baseVy = role === "pile" ? 0.95 + Math.random() * 0.75 : 0.55 + Math.random() * 0.65;
+      const baseVy = role === "pile" ? 1.05 + Math.random() * 0.75 : 0.55 + Math.random() * 0.65;
       let y = scrollY - 18 - Math.random() * 80;
-      if (mode === "pileCascade") {
-        y = Math.max(0, docH - 14 - Math.random() * Math.min(docH * 0.85, vh * 1.05));
+      if (mode === "settled") {
+        y = docH - 6;
       } else if (mode === "pileReplenish") {
-        y = Math.max(0, docH - vh - 18 - Math.random() * Math.min(320, vh * 0.45));
+        y = Math.max(0, docH - vh - 18 - Math.random() * Math.min(220, vh * 0.3));
       } else if (mode === "mid") {
         y = scrollY + Math.random() * vh;
       }
@@ -1940,13 +1940,13 @@ document.addEventListener("DOMContentLoaded", () => {
         swayAmp: 0.38 + Math.random() * 0.68,
         swayFreq: 0.014 + Math.random() * 0.014,
         phase: Math.random() * Math.PI * 2,
-        rot: Math.random() * Math.PI * 2,
+        rot: mode === "settled" ? Math.PI * 0.5 + (Math.random() - 0.5) * 0.95 : Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.025,
         color: leafColors[Math.floor(Math.random() * leafColors.length)],
-        settled: false,
+        settled: mode === "settled",
         settledAge: 0,
         restOffset: 0,
-        alpha: mode === "pileCascade" ? 0.15 : 1,
+        alpha: 1,
         fadingOut: false,
         burning: false,
         burn: 0,
@@ -1956,13 +1956,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const seedLeaves = () => {
       leaves.length = 0;
-      pileBins.fill(0);
       const total = totalLeafCount();
       const initialPile = maxSettledCount();
+      const docH = getDocHeight();
       for (let i = 0; i < total; i += 1) {
-        if (i < initialPile) leaves.push(makeLeaf("pileCascade", "pile"));
+        if (i < initialPile) leaves.push(makeLeaf("settled", "pile"));
         else leaves.push(makeLeaf("mid", "ambient"));
       }
+      rebuildPileBins();
+      leaves.forEach((lf) => {
+        if (lf.settled) lf.y = docH - 6 - lf.restOffset;
+      });
     };
 
     const emitSparks = (x, y, count) => {
@@ -2211,8 +2215,8 @@ document.addEventListener("DOMContentLoaded", () => {
     animateLeaves();
 
     window.addEventListener("load", () => {
-      resizeLeaves();
       rebuildPileBins();
+      resizeLeaves();
     }, { passive: true });
     window.addEventListener("resize", () => {
       resizeLeaves();
