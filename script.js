@@ -1760,8 +1760,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 68);
   }
 
-  // 8c. Full-Site Ambient Background Fireflies Canvas (behind cards across all pages)
+  // 8c. Full-Site Ambient Background Fireflies Canvas (pre-rendered sprites, zero per-frame gradient allocations)
   if (!prefersReducedMotion) {
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+
+    const makeGlowSprite = (innerColor, midColor, outerColor) => {
+      const sp = document.createElement("canvas");
+      sp.width = 32;
+      sp.height = 32;
+      const sCtx = sp.getContext("2d");
+      const g = sCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, innerColor);
+      g.addColorStop(0.35, midColor);
+      g.addColorStop(1, outerColor);
+      sCtx.fillStyle = g;
+      sCtx.fillRect(0, 0, 32, 32);
+      return sp;
+    };
+
+    const warmSprite = makeGlowSprite("rgba(254, 240, 138, 1)", "rgba(245, 158, 11, 0.55)", "rgba(245, 158, 11, 0)");
+    const sageSprite = makeGlowSprite("rgba(217, 249, 157, 0.9)", "rgba(163, 193, 138, 0.45)", "rgba(163, 193, 138, 0)");
+
     const fireflyCanvas = document.createElement("canvas");
     fireflyCanvas.className = "bg-fireflies-canvas";
     fireflyCanvas.setAttribute("aria-hidden", "true");
@@ -1772,28 +1792,28 @@ document.addEventListener("DOMContentLoaded", () => {
     let fireflyRaf = 0;
 
     const resizeFireflies = () => {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      fireflyCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-      fireflyCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      fireflyCanvas.width = Math.max(1, Math.floor(viewW * dpr));
+      fireflyCanvas.height = Math.max(1, Math.floor(viewH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     const seedFireflies = () => {
       fireflies.length = 0;
-      const count = window.innerWidth < 720 ? 18 : 34;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const count = viewW < 720 ? 18 : 34;
       for (let i = 0; i < count; i += 1) {
         fireflies.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
+          x: Math.random() * viewW,
+          y: Math.random() * viewH,
           r: 1.3 + Math.random() * 2.1,
           angle: Math.random() * Math.PI * 2,
           speed: 0.22 + Math.random() * 0.38,
           phase: Math.random() * Math.PI * 2,
           pulseSpeed: 0.018 + Math.random() * 0.024,
           baseAlpha: 0.32 + Math.random() * 0.52,
-          warm: Math.random() < 0.72
+          sprite: Math.random() < 0.72 ? warmSprite : sageSprite
         });
       }
     };
@@ -1805,39 +1825,24 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       ffTick += 1;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, viewW, viewH);
 
-      fireflies.forEach((f) => {
+      for (let i = 0; i < fireflies.length; i += 1) {
+        const f = fireflies[i];
         f.angle += (Math.random() - 0.5) * 0.09;
         f.x += Math.cos(f.angle) * f.speed;
         f.y += Math.sin(f.angle) * f.speed - 0.08;
-        if (f.x < -16) f.x = w + 16;
-        if (f.x > w + 16) f.x = -16;
-        if (f.y < -16) f.y = h + 16;
-        if (f.y > h + 16) f.y = -16;
+        if (f.x < -16) f.x = viewW + 16;
+        else if (f.x > viewW + 16) f.x = -16;
+        if (f.y < -16) f.y = viewH + 16;
+        else if (f.y > viewH + 16) f.y = -16;
 
         const glowWave = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(ffTick * f.pulseSpeed + f.phase));
-        const a = f.baseAlpha * glowWave;
-
-        // Soft outer radial halo
         const haloR = f.r * 5.2;
-        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, haloR);
-        if (f.warm) {
-          grad.addColorStop(0, `rgba(254, 240, 138, ${a})`);
-          grad.addColorStop(0.35, `rgba(245, 158, 11, ${a * 0.55})`);
-          grad.addColorStop(1, "rgba(245, 158, 11, 0)");
-        } else {
-          grad.addColorStop(0, `rgba(217, 249, 157, ${a * 0.9})`);
-          grad.addColorStop(0.35, `rgba(163, 193, 138, ${a * 0.45})`);
-          grad.addColorStop(1, "rgba(163, 193, 138, 0)");
-        }
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, haloR, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-      });
+        ctx.globalAlpha = f.baseAlpha * glowWave;
+        ctx.drawImage(f.sprite, f.x - haloR, f.y - haloR, haloR * 2, haloR * 2);
+      }
+      ctx.globalAlpha = 1;
 
       fireflyRaf = requestAnimationFrame(drawFireflies);
     };
@@ -2022,28 +2027,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
       let settledCount = 0;
       let oldestSettled = null;
-      leaves.forEach((lf) => {
-        if (lf.settled && !lf.fadingOut) {
-          settledCount += 1;
-          if (!oldestSettled || lf.settledAge > oldestSettled.settledAge) {
-            oldestSettled = lf;
-          }
-        }
-      });
+      let needsRebuild = false;
 
-      if (settledCount > maxSettledCount() && oldestSettled) {
-        oldestSettled.fadingOut = true;
-      }
-
-      leaves.forEach((lf, idx) => {
+      for (let idx = 0; idx < leaves.length; idx += 1) {
+        const lf = leaves[idx];
         if (lf.settled) {
+          if (!lf.fadingOut) {
+            settledCount += 1;
+            if (!oldestSettled || lf.settledAge > oldestSettled.settledAge) {
+              oldestSettled = lf;
+            }
+          }
           lf.settledAge += 1;
           lf.y = vh - 6 - lf.restOffset;
           if (lf.fadingOut) {
             lf.alpha -= 0.035;
             if (lf.alpha <= 0) {
               leaves[idx] = makeLeaf("top");
-              rebuildPileBins();
+              needsRebuild = true;
             }
           }
         } else {
@@ -2054,14 +2055,14 @@ document.addEventListener("DOMContentLoaded", () => {
             lf.vy += (lf.baseVy - lf.vy) * 0.05;
           }
           lf.vx *= 0.985;
-          lf.spin += (0 - lf.spin) * 0.02;
+          lf.spin *= 0.98;
 
           lf.x += lf.vx + Math.sin(leafTick * lf.swayFreq + lf.phase) * lf.swayAmp;
           lf.y += lf.vy;
           lf.rot += lf.spin + Math.cos(leafTick * lf.swayFreq + lf.phase) * 0.01;
 
           if (lf.x < -30) lf.x = vw + 20;
-          if (lf.x > vw + 30) lf.x = -20;
+          else if (lf.x > vw + 30) lf.x = -20;
 
           const bin = getBinIdx(lf.x);
           const floorY = vh - 6 - Math.min(26, pileBins[bin] || 0);
@@ -2077,7 +2078,12 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
         drawLeaf(leaves[idx]);
-      });
+      }
+
+      if (settledCount > maxSettledCount() && oldestSettled) {
+        oldestSettled.fadingOut = true;
+      }
+      if (needsRebuild) rebuildPileBins();
 
       leafRaf = requestAnimationFrame(animateLeaves);
     };
@@ -2127,33 +2133,24 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     document.body.appendChild(cursor);
 
-    let targetX = -100;
-    let targetY = -100;
-    let curX = -100;
-    let curY = -100;
-    let cursorRaf = 0;
-
-    const tickCursor = () => {
-      const dx = targetX - curX;
-      const dy = targetY - curY;
-      curX += dx * 0.55;
-      curY += dy * 0.55;
-      const sway = Math.max(-14, Math.min(14, dx * 0.45));
-      cursor.style.transform = `translate3d(${curX - 12}px, ${curY - 3}px, 0) rotate(${sway.toFixed(1)}deg)`;
-      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
-        cursorRaf = requestAnimationFrame(tickCursor);
-      } else {
-        cursor.style.transform = `translate3d(${curX - 12}px, ${curY - 3}px, 0) rotate(0deg)`;
-        cursorRaf = 0;
-      }
-    };
+    let lastX = -100;
+    let lastY = -100;
+    let swayTimer = 0;
 
     document.addEventListener("mousemove", (e) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+      const dx = lastX === -100 ? 0 : e.clientX - lastX;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      const sway = Math.max(-10, Math.min(10, dx * 0.4));
+
+      cursor.style.transform = `translate3d(${lastX - 12}px, ${lastY - 3}px, 0) rotate(${sway.toFixed(1)}deg)`;
       cursor.classList.add("is-visible");
       cursor.classList.toggle("is-active", Boolean(e.target.closest("a, button, [data-open-graduation], .project2d-tile, .gallery-thumb, .cycle-card")));
-      if (!cursorRaf) cursorRaf = requestAnimationFrame(tickCursor);
+
+      if (swayTimer) clearTimeout(swayTimer);
+      swayTimer = setTimeout(() => {
+        cursor.style.transform = `translate3d(${lastX - 12}px, ${lastY - 3}px, 0) rotate(0deg)`;
+      }, 90);
 
       const spotCard = e.target.closest("[data-spotlight]");
       if (spotCard) {
