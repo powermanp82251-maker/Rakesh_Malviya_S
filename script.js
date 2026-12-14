@@ -1855,7 +1855,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 8c-2. Top-Layer Falling Forest Leaves Particles (all pages, non-blocking)
+  // 8c-2. Top-Layer Scroll-Reactive Falling Leaves & Bottom Leaf Pile (all pages, non-blocking)
   if (!prefersReducedMotion) {
     const leafCanvas = document.createElement("canvas");
     leafCanvas.className = "falling-leaves-canvas";
@@ -1864,46 +1864,93 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const lCtx = leafCanvas.getContext("2d");
     const leafColors = [
-      "rgba(163, 193, 138, 0.42)",
-      "rgba(130, 162, 102, 0.40)",
-      "rgba(96, 128, 72, 0.44)",
-      "rgba(245, 158, 11, 0.34)",
-      "rgba(217, 119, 6, 0.34)"
+      "rgba(163, 193, 138, 0.52)",
+      "rgba(130, 162, 102, 0.50)",
+      "rgba(96, 128, 72, 0.54)",
+      "rgba(245, 158, 11, 0.44)",
+      "rgba(217, 119, 6, 0.42)"
     ];
     const leaves = [];
+    const PILE_BINS = 36;
+    let pileBins = new Float32Array(PILE_BINS);
     let leafRaf = 0;
+
+    const maxSettledCount = () => (window.innerWidth < 720 ? 18 : 34);
+    const totalLeafCount = () => (window.innerWidth < 720 ? 26 : 48);
+
+    const getBinIdx = (x) => {
+      const vw = Math.max(1, window.innerWidth);
+      return Math.max(0, Math.min(PILE_BINS - 1, Math.floor((x / vw) * PILE_BINS)));
+    };
+
+    const rebuildPileBins = () => {
+      pileBins.fill(0);
+      leaves.forEach((lf) => {
+        if (!lf.settled || lf.fadingOut) return;
+        const b = getBinIdx(lf.x);
+        const add = Math.min(26, pileBins[b] + 2.8);
+        pileBins[b] = add;
+        lf.restOffset = add;
+      });
+    };
 
     const resizeLeaves = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       leafCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
       leafCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
       lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      leaves.forEach((lf) => {
+        if (lf.settled) {
+          lf.x = Math.min(window.innerWidth - 10, Math.max(10, lf.x));
+          lf.y = window.innerHeight - 6 - (lf.restOffset || 0);
+        }
+      });
     };
 
-    const makeLeaf = (randomY = false) => ({
-      x: Math.random() * (window.innerWidth + 120) - 60,
-      y: randomY ? Math.random() * window.innerHeight : -20 - Math.random() * 80,
-      size: 6 + Math.random() * 7,
-      vy: 0.45 + Math.random() * 0.65,
-      vx: -0.18 + Math.random() * 0.45,
-      swayAmp: 0.4 + Math.random() * 0.75,
-      swayFreq: 0.012 + Math.random() * 0.014,
-      phase: Math.random() * Math.PI * 2,
-      rot: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.025,
-      color: leafColors[Math.floor(Math.random() * leafColors.length)]
-    });
+    const makeLeaf = (mode = "top") => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const baseVy = 0.52 + Math.random() * 0.65;
+      const lf = {
+        x: Math.random() * Math.max(1, vw - 24) + 12,
+        y: mode === "settled" ? vh - 6 : mode === "mid" ? Math.random() * vh : -18 - Math.random() * 90,
+        size: 6.5 + Math.random() * 6.5,
+        baseVy,
+        vy: baseVy,
+        vx: (Math.random() - 0.5) * 0.35,
+        swayAmp: 0.38 + Math.random() * 0.68,
+        swayFreq: 0.014 + Math.random() * 0.014,
+        phase: Math.random() * Math.PI * 2,
+        rot: mode === "settled" ? Math.PI * 0.5 + (Math.random() - 0.5) * 0.95 : Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.025,
+        color: leafColors[Math.floor(Math.random() * leafColors.length)],
+        settled: mode === "settled",
+        settledAge: 0,
+        restOffset: 0,
+        alpha: 1,
+        fadingOut: false
+      };
+      return lf;
+    };
 
     const seedLeaves = () => {
       leaves.length = 0;
-      const count = window.innerWidth < 720 ? 7 : 13;
-      for (let i = 0; i < count; i += 1) {
-        leaves.push(makeLeaf(true));
+      const total = totalLeafCount();
+      const initialPile = Math.floor(maxSettledCount() * 0.65);
+      for (let i = 0; i < total; i += 1) {
+        if (i < initialPile) leaves.push(makeLeaf("settled"));
+        else leaves.push(makeLeaf("mid"));
       }
+      rebuildPileBins();
+      leaves.forEach((lf) => {
+        if (lf.settled) lf.y = window.innerHeight - 6 - lf.restOffset;
+      });
     };
 
     const drawLeaf = (lf) => {
+      if (lf.alpha <= 0.01) return;
       lCtx.save();
+      lCtx.globalAlpha = lf.alpha;
       lCtx.translate(lf.x, lf.y);
       lCtx.rotate(lf.rot);
       lCtx.beginPath();
@@ -1922,6 +1969,46 @@ document.addEventListener("DOMContentLoaded", () => {
       lCtx.restore();
     };
 
+    // React to page scrolling: drift mid-air leaves & bounce the bottom leaf pile
+    let lastScrollY = window.scrollY;
+    window.addEventListener("scroll", () => {
+      const curY = window.scrollY;
+      const dy = curY - lastScrollY;
+      lastScrollY = curY;
+      if (!dy) return;
+
+      const speed = Math.abs(dy);
+      const vh = window.innerHeight;
+      let pileChanged = false;
+
+      leaves.forEach((lf) => {
+        if (lf.settled) {
+          // Speed scroll kicks leaves up out of the bottom pile
+          if (speed > 7 && (speed > 24 || Math.random() < Math.min(0.85, speed / 34))) {
+            const kick = Math.min(10.5, 2.2 + speed * 0.14) * (0.65 + Math.random() * 0.75);
+            lf.settled = false;
+            lf.fadingOut = false;
+            lf.alpha = 1;
+            lf.vy = -kick;
+            lf.vx += (Math.random() - 0.5) * Math.min(5.5, 1.4 + speed * 0.08);
+            lf.spin = (Math.random() - 0.5) * 0.22;
+            lf.y -= 3;
+            pileChanged = true;
+          }
+        } else {
+          // Mid-air leaves move with scroll inertia rather than staying stuck on screen
+          lf.y -= dy * 0.42;
+          lf.vx += Math.max(-1.8, Math.min(1.8, -dy * 0.012)) + (Math.random() - 0.5) * 0.35;
+          lf.vy = Math.max(-8, Math.min(6, lf.vy - dy * 0.025));
+          if (lf.y < -120) {
+            lf.y = vh - 30 - Math.random() * 90;
+          }
+        }
+      });
+
+      if (pileChanged) rebuildPileBins();
+    }, { passive: true });
+
     let leafTick = 0;
     const animateLeaves = () => {
       if (document.hidden) {
@@ -1932,15 +2019,66 @@ document.addEventListener("DOMContentLoaded", () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       lCtx.clearRect(0, 0, vw, vh);
+
+      let settledCount = 0;
+      let oldestSettled = null;
+      leaves.forEach((lf) => {
+        if (lf.settled && !lf.fadingOut) {
+          settledCount += 1;
+          if (!oldestSettled || lf.settledAge > oldestSettled.settledAge) {
+            oldestSettled = lf;
+          }
+        }
+      });
+
+      if (settledCount > maxSettledCount() && oldestSettled) {
+        oldestSettled.fadingOut = true;
+      }
+
       leaves.forEach((lf, idx) => {
-        lf.x += lf.vx + Math.sin(leafTick * lf.swayFreq + lf.phase) * lf.swayAmp;
-        lf.y += lf.vy;
-        lf.rot += lf.spin + Math.cos(leafTick * lf.swayFreq + lf.phase) * 0.008;
-        if (lf.y > vh + 24 || lf.x < -80 || lf.x > vw + 80) {
-          leaves[idx] = makeLeaf(false);
+        if (lf.settled) {
+          lf.settledAge += 1;
+          lf.y = vh - 6 - lf.restOffset;
+          if (lf.fadingOut) {
+            lf.alpha -= 0.035;
+            if (lf.alpha <= 0) {
+              leaves[idx] = makeLeaf("top");
+              rebuildPileBins();
+            }
+          }
+        } else {
+          // Gravity restores upward scroll jumps gently back down to soft float speed
+          if (lf.vy < lf.baseVy) {
+            lf.vy = Math.min(lf.baseVy, lf.vy + 0.16);
+          } else {
+            lf.vy += (lf.baseVy - lf.vy) * 0.05;
+          }
+          lf.vx *= 0.985;
+          lf.spin += (0 - lf.spin) * 0.02;
+
+          lf.x += lf.vx + Math.sin(leafTick * lf.swayFreq + lf.phase) * lf.swayAmp;
+          lf.y += lf.vy;
+          lf.rot += lf.spin + Math.cos(leafTick * lf.swayFreq + lf.phase) * 0.01;
+
+          if (lf.x < -30) lf.x = vw + 20;
+          if (lf.x > vw + 30) lf.x = -20;
+
+          const bin = getBinIdx(lf.x);
+          const floorY = vh - 6 - Math.min(26, pileBins[bin] || 0);
+          if (lf.y >= floorY && lf.vy > 0) {
+            lf.settled = true;
+            lf.settledAge = 0;
+            lf.vx = 0;
+            lf.vy = lf.baseVy;
+            lf.rot = Math.PI * 0.5 + (Math.random() - 0.5) * 0.95;
+            pileBins[bin] = Math.min(26, (pileBins[bin] || 0) + 2.8);
+            lf.restOffset = pileBins[bin];
+            lf.y = vh - 6 - lf.restOffset;
+          }
         }
         drawLeaf(leaves[idx]);
       });
+
       leafRaf = requestAnimationFrame(animateLeaves);
     };
 
@@ -1950,7 +2088,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener("resize", () => {
       resizeLeaves();
-      seedLeaves();
+      rebuildPileBins();
     }, { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !leafRaf) animateLeaves();
