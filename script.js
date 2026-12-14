@@ -1779,17 +1779,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const seedParticles = () => {
       particles.length = 0;
-      const count = window.innerWidth < 720 ? 14 : 26;
+      const count = window.innerWidth < 720 ? 16 : 30;
       const w = window.innerWidth;
       const h = heroStage.offsetHeight + 90;
       for (let i = 0; i < count; i += 1) {
         particles.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 1.1 + Math.random() * 2.1,
-          vx: (Math.random() - 0.5) * 0.28,
-          vy: -0.15 - Math.random() * 0.35,
-          alpha: 0.22 + Math.random() * 0.45
+          r: 1.2 + Math.random() * 2.2,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: -0.2 - Math.random() * 0.42,
+          alpha: 0.25 + Math.random() * 0.55,
+          warm: Math.random() < 0.72
         });
       }
     };
@@ -1803,16 +1804,21 @@ document.addEventListener("DOMContentLoaded", () => {
       const h = heroStage.offsetHeight + 90;
       ctx.clearRect(0, 0, w, h);
       particles.forEach((p) => {
-        p.x += p.vx;
+        p.x += p.vx + Math.sin(p.y * 0.018) * 0.14;
         p.y += p.vy;
         if (p.y < -10) p.y = h + 10;
         if (p.x < -10) p.x = w + 10;
         if (p.x > w + 10) p.x = -10;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34, 211, 238, ${p.alpha})`;
+        ctx.fillStyle = p.warm
+          ? `rgba(251, 191, 36, ${p.alpha})`
+          : `rgba(163, 193, 138, ${p.alpha * 0.8})`;
+        ctx.shadowColor = p.warm ? "rgba(245, 158, 11, 0.75)" : "rgba(163, 193, 138, 0.55)";
+        ctx.shadowBlur = 8;
         ctx.fill();
       });
+      ctx.shadowBlur = 0;
       particleRaf = requestAnimationFrame(drawParticles);
     };
 
