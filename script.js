@@ -1915,19 +1915,24 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
 
-    const makeLeaf = (mode = "top") => {
+    const makeLeaf = (mode = "top", role = "ambient") => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const docH = getDocHeight();
       const scrollY = window.scrollY;
-      const baseVy = 0.55 + Math.random() * 0.65;
+      const baseVy = role === "pile" ? 0.95 + Math.random() * 0.75 : 0.55 + Math.random() * 0.65;
+      let y = scrollY - 18 - Math.random() * 80;
+      if (mode === "pileCascade") {
+        y = Math.max(0, docH - 14 - Math.random() * Math.min(docH * 0.85, vh * 1.05));
+      } else if (mode === "pileReplenish") {
+        y = Math.max(0, docH - vh - 18 - Math.random() * Math.min(320, vh * 0.45));
+      } else if (mode === "mid") {
+        y = scrollY + Math.random() * vh;
+      }
       return {
+        role,
         x: Math.random() * Math.max(1, vw - 24) + 12,
-        y: mode === "settled"
-          ? docH - 6
-          : mode === "mid"
-            ? scrollY + Math.random() * vh
-            : scrollY - 18 - Math.random() * 80,
+        y,
         size: 6.5 + Math.random() * 6.5,
         baseVy,
         vy: baseVy,
@@ -1935,13 +1940,13 @@ document.addEventListener("DOMContentLoaded", () => {
         swayAmp: 0.38 + Math.random() * 0.68,
         swayFreq: 0.014 + Math.random() * 0.014,
         phase: Math.random() * Math.PI * 2,
-        rot: mode === "settled" ? Math.PI * 0.5 + (Math.random() - 0.5) * 0.95 : Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.025,
         color: leafColors[Math.floor(Math.random() * leafColors.length)],
-        settled: mode === "settled",
+        settled: false,
         settledAge: 0,
         restOffset: 0,
-        alpha: 1,
+        alpha: mode === "pileCascade" ? 0.15 : 1,
         fadingOut: false,
         burning: false,
         burn: 0,
@@ -1951,17 +1956,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const seedLeaves = () => {
       leaves.length = 0;
+      pileBins.fill(0);
       const total = totalLeafCount();
       const initialPile = maxSettledCount();
-      const docH = getDocHeight();
       for (let i = 0; i < total; i += 1) {
-        if (i < initialPile) leaves.push(makeLeaf("settled"));
-        else leaves.push(makeLeaf("mid"));
+        if (i < initialPile) leaves.push(makeLeaf("pileCascade", "pile"));
+        else leaves.push(makeLeaf("mid", "ambient"));
       }
-      rebuildPileBins();
-      leaves.forEach((lf) => {
-        if (lf.settled) lf.y = docH - 6 - lf.restOffset;
-      });
     };
 
     const emitSparks = (x, y, count) => {
@@ -2062,10 +2063,12 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } else {
           lf.vx += (Math.random() - 0.5) * Math.min(1.2, speed * 0.025);
-          if (lf.y < curY - 90) {
-            lf.y = curY + vh + 10 + Math.random() * 40;
-          } else if (lf.y > curY + vh + 60 && curY + vh < getDocHeight() - 40) {
-            lf.y = curY - 18 - Math.random() * 60;
+          if (lf.role === "ambient") {
+            if (lf.y < curY - 90) {
+              lf.y = curY + vh + 10 + Math.random() * 40;
+            } else if (lf.y > curY + vh + 60 && curY + vh < getDocHeight() - 40) {
+              lf.y = curY - 18 - Math.random() * 60;
+            }
           }
         }
       });
@@ -2102,13 +2105,14 @@ document.addEventListener("DOMContentLoaded", () => {
               emitSparks(lf.x, lf.y, 1);
             }
             if (lf.burn >= 1) {
-              leaves[idx] = makeLeaf("top");
+              leaves[idx] = makeLeaf(lf.role === "pile" ? "pileReplenish" : "top", lf.role);
               needsRebuild = true;
+              continue;
             }
           }
         }
         if (lf.settled) {
-          if (!lf.fadingOut && !lf.burning) {
+          if (lf.role === "pile" && !lf.fadingOut && !lf.burning) {
             settledCount += 1;
             if (!oldestSettled || lf.settledAge > oldestSettled.settledAge) {
               oldestSettled = lf;
@@ -2117,13 +2121,17 @@ document.addEventListener("DOMContentLoaded", () => {
           lf.settledAge += 1;
           lf.y = docH - 6 - lf.restOffset;
           if (lf.fadingOut && !lf.burning) {
-            lf.alpha -= 0.035;
+            lf.alpha -= lf.role === "ambient" ? 0.025 : 0.035;
             if (lf.alpha <= 0) {
-              leaves[idx] = makeLeaf("top");
+              leaves[idx] = makeLeaf(lf.role === "pile" ? "pileReplenish" : "top", lf.role);
               needsRebuild = true;
+              continue;
             }
           }
         } else {
+          if (lf.alpha < 1 && !lf.burning) {
+            lf.alpha = Math.min(1, lf.alpha + 0.06);
+          }
           if (lf.vy < lf.baseVy) {
             lf.vy = Math.min(lf.baseVy, lf.vy + 0.16);
           } else {
@@ -2147,11 +2155,16 @@ document.addEventListener("DOMContentLoaded", () => {
             lf.vx = 0;
             lf.vy = lf.baseVy;
             lf.rot = Math.PI * 0.5 + (Math.random() - 0.5) * 0.95;
-            pileBins[bin] = Math.min(28, (pileBins[bin] || 0) + 2.8);
-            lf.restOffset = pileBins[bin];
+            if (lf.role === "pile") {
+              pileBins[bin] = Math.min(28, (pileBins[bin] || 0) + 2.8);
+              lf.restOffset = pileBins[bin];
+            } else {
+              lf.restOffset = Math.min(28, pileBins[bin] || 0);
+              lf.fadingOut = true;
+            }
             lf.y = docH - 6 - lf.restOffset;
-          } else if (lf.y - scrollY > vh + 35 && scrollY + vh < docH - 60) {
-            // Recycle mid-page leaves back to viewport top while leaving the pile at page bottom
+          } else if (lf.role === "ambient" && lf.y - scrollY > vh + 35 && scrollY + vh < docH - 60) {
+            // Recycle mid-page ambient leaves back to viewport top without blocking pile replenishment
             lf.y = scrollY - 18 - Math.random() * 50;
             lf.x = Math.random() * Math.max(1, vw - 24) + 12;
           }
@@ -2197,6 +2210,10 @@ document.addEventListener("DOMContentLoaded", () => {
     seedLeaves();
     animateLeaves();
 
+    window.addEventListener("load", () => {
+      resizeLeaves();
+      rebuildPileBins();
+    }, { passive: true });
     window.addEventListener("resize", () => {
       resizeLeaves();
       rebuildPileBins();
