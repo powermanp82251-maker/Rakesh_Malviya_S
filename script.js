@@ -1736,6 +1736,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let pauseTicks = 18;
 
     setInterval(() => {
+      if (document.hidden) return;
       const word = roles[roleIdx];
       if (pauseTicks > 0) {
         pauseTicks -= 1;
@@ -1760,10 +1761,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 68);
   }
 
-  // 8c. Full-Site Ambient Background Fireflies Canvas (pre-rendered sprites, zero per-frame gradient allocations)
+  // 8c. Full-Site Ambient Fireflies & Top-Layer Falling Leaves / Footer Leaf Pile (merged under one lifecycle)
   if (!prefersReducedMotion) {
     let viewW = window.innerWidth;
     let viewH = window.innerHeight;
+    let cachedDocH = Math.max(viewH, document.documentElement.scrollHeight);
 
     const makeGlowSprite = (innerColor, midColor, outerColor) => {
       const sp = document.createElement("canvas");
@@ -1791,13 +1793,71 @@ document.addEventListener("DOMContentLoaded", () => {
     const fireflies = [];
     let fireflyRaf = 0;
 
-    const resizeFireflies = () => {
+    const leafCanvas = document.createElement("canvas");
+    leafCanvas.className = "falling-leaves-canvas";
+    leafCanvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(leafCanvas);
+
+    const lCtx = leafCanvas.getContext("2d");
+    const leafColors = [
+      "rgba(163, 193, 138, 0.56)",
+      "rgba(130, 162, 102, 0.54)",
+      "rgba(96, 128, 72, 0.58)",
+      "rgba(245, 158, 11, 0.48)",
+      "rgba(217, 119, 6, 0.46)"
+    ];
+    const leaves = [];
+    const sparks = [];
+    const PILE_BINS = 36;
+    const pileBins = new Float32Array(PILE_BINS);
+    let leafRaf = 0;
+
+    const refreshLayoutMetrics = () => {
       viewW = window.innerWidth;
       viewH = window.innerHeight;
+      cachedDocH = Math.max(viewH, document.documentElement.scrollHeight);
+    };
+    const maxSettledCount = () => (viewW < 720 ? 20 : 38);
+    const totalLeafCount = () => (viewW < 720 ? 24 : 45);
+
+    const getBinIdx = (x) => {
+      const vw = Math.max(1, viewW);
+      return Math.max(0, Math.min(PILE_BINS - 1, Math.floor((x / vw) * PILE_BINS)));
+    };
+
+    const rebuildPileBins = () => {
+      pileBins.fill(0);
+      for (let i = 0; i < leaves.length; i += 1) {
+        const lf = leaves[i];
+        if (!lf.settled || lf.fadingOut) continue;
+        const b = getBinIdx(lf.x);
+        const add = Math.min(28, pileBins[b] + 2.8);
+        pileBins[b] = add;
+        lf.restOffset = add;
+      }
+    };
+
+    const resizeCanvases = () => {
+      refreshLayoutMetrics();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      fireflyCanvas.width = Math.max(1, Math.floor(viewW * dpr));
-      fireflyCanvas.height = Math.max(1, Math.floor(viewH * dpr));
+      const cw = Math.max(1, Math.floor(viewW * dpr));
+      const ch = Math.max(1, Math.floor(viewH * dpr));
+
+      fireflyCanvas.width = cw;
+      fireflyCanvas.height = ch;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      leafCanvas.width = cw;
+      leafCanvas.height = ch;
+      lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      for (let i = 0; i < leaves.length; i += 1) {
+        const lf = leaves[i];
+        if (lf.settled) {
+          lf.x = Math.min(viewW - 10, Math.max(10, lf.x));
+          lf.y = cachedDocH - 6 - (lf.restOffset || 0);
+        }
+      }
     };
 
     const seedFireflies = () => {
@@ -1847,91 +1907,20 @@ document.addEventListener("DOMContentLoaded", () => {
       fireflyRaf = requestAnimationFrame(drawFireflies);
     };
 
-    resizeFireflies();
-    seedFireflies();
-    drawFireflies();
-
-    window.addEventListener("resize", () => {
-      resizeFireflies();
-      seedFireflies();
-    }, { passive: true });
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !fireflyRaf) drawFireflies();
-    });
-  }
-
-  // 8c-2. Top-Layer Scroll-Reactive Falling Leaves & Webpage-Bottom Leaf Pile
-  if (!prefersReducedMotion) {
-    const leafCanvas = document.createElement("canvas");
-    leafCanvas.className = "falling-leaves-canvas";
-    leafCanvas.setAttribute("aria-hidden", "true");
-    document.body.appendChild(leafCanvas);
-
-    const lCtx = leafCanvas.getContext("2d");
-    const leafColors = [
-      "rgba(163, 193, 138, 0.56)",
-      "rgba(130, 162, 102, 0.54)",
-      "rgba(96, 128, 72, 0.58)",
-      "rgba(245, 158, 11, 0.48)",
-      "rgba(217, 119, 6, 0.46)"
-    ];
-    const leaves = [];
-    const sparks = [];
-    const PILE_BINS = 36;
-    let pileBins = new Float32Array(PILE_BINS);
-    let leafRaf = 0;
-
-    const getDocHeight = () => Math.max(window.innerHeight, document.documentElement.scrollHeight);
-    const maxSettledCount = () => (window.innerWidth < 720 ? 20 : 38);
-    const totalLeafCount = () => (window.innerWidth < 720 ? 24 : 45);
-
-    const getBinIdx = (x) => {
-      const vw = Math.max(1, window.innerWidth);
-      return Math.max(0, Math.min(PILE_BINS - 1, Math.floor((x / vw) * PILE_BINS)));
-    };
-
-    const rebuildPileBins = () => {
-      pileBins.fill(0);
-      leaves.forEach((lf) => {
-        if (!lf.settled || lf.fadingOut) return;
-        const b = getBinIdx(lf.x);
-        const add = Math.min(28, pileBins[b] + 2.8);
-        pileBins[b] = add;
-        lf.restOffset = add;
-      });
-    };
-
-    const resizeLeaves = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      leafCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-      leafCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
-      lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const docH = getDocHeight();
-      leaves.forEach((lf) => {
-        if (lf.settled) {
-          lf.x = Math.min(window.innerWidth - 10, Math.max(10, lf.x));
-          lf.y = docH - 6 - (lf.restOffset || 0);
-        }
-      });
-    };
-
     const makeLeaf = (mode = "top", role = "ambient") => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const docH = getDocHeight();
       const scrollY = window.scrollY;
       const baseVy = role === "pile" ? 1.05 + Math.random() * 0.75 : 0.55 + Math.random() * 0.65;
       let y = scrollY - 18 - Math.random() * 80;
       if (mode === "settled") {
-        y = docH - 6;
+        y = cachedDocH - 6;
       } else if (mode === "pileReplenish") {
-        y = Math.max(0, docH - vh - 18 - Math.random() * Math.min(220, vh * 0.3));
+        y = Math.max(0, cachedDocH - viewH - 18 - Math.random() * Math.min(220, viewH * 0.3));
       } else if (mode === "mid") {
-        y = scrollY + Math.random() * vh;
+        y = scrollY + Math.random() * viewH;
       }
       return {
         role,
-        x: Math.random() * Math.max(1, vw - 24) + 12,
+        x: Math.random() * Math.max(1, viewW - 24) + 12,
         y,
         size: 6.5 + Math.random() * 6.5,
         baseVy,
@@ -1958,15 +1947,13 @@ document.addEventListener("DOMContentLoaded", () => {
       leaves.length = 0;
       const total = totalLeafCount();
       const initialPile = maxSettledCount();
-      const docH = getDocHeight();
       for (let i = 0; i < total; i += 1) {
-        if (i < initialPile) leaves.push(makeLeaf("settled", "pile"));
-        else leaves.push(makeLeaf("mid", "ambient"));
+        leaves.push(i < initialPile ? makeLeaf("settled", "pile") : makeLeaf("mid", "ambient"));
       }
       rebuildPileBins();
-      leaves.forEach((lf) => {
-        if (lf.settled) lf.y = docH - 6 - lf.restOffset;
-      });
+      for (let i = 0; i < leaves.length; i += 1) {
+        if (leaves[i].settled) leaves[i].y = cachedDocH - 6 - leaves[i].restOffset;
+      }
     };
 
     const emitSparks = (x, y, count) => {
@@ -2016,16 +2003,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Click with the flame torch to burn leaves in the pile (or nearby mid-air leaves)
     document.addEventListener("click", (e) => {
-      if (e.target.closest("a, button, input, textarea, select")) return;
+      if (e.target instanceof Element && e.target.closest("a, button, input, textarea, select")) return;
       const clickX = e.clientX;
       const clickDocY = e.clientY + window.scrollY;
       let litAny = false;
 
-      leaves.forEach((lf) => {
-        if (lf.burning) return;
-        const dx = lf.x - clickX;
-        const dy = lf.y - clickDocY;
-        const dist = Math.hypot(dx, dy);
+      for (let i = 0; i < leaves.length; i += 1) {
+        const lf = leaves[i];
+        if (lf.burning) continue;
+        const dist = Math.hypot(lf.x - clickX, lf.y - clickDocY);
         const radius = lf.settled ? 95 : 58;
         if (dist <= radius) {
           lf.burning = true;
@@ -2033,7 +2019,7 @@ document.addEventListener("DOMContentLoaded", () => {
           lf.burnDelay = Math.floor(dist * 0.12);
           litAny = true;
         }
-      });
+      }
 
       if (litAny) {
         emitSparks(clickX, clickDocY, 12);
@@ -2049,10 +2035,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!dy) return;
 
       const speed = Math.abs(dy);
-      const vh = window.innerHeight;
       let pileChanged = false;
 
-      leaves.forEach((lf) => {
+      for (let i = 0; i < leaves.length; i += 1) {
+        const lf = leaves[i];
         if (lf.settled) {
           if (speed > 7 && (speed > 22 || Math.random() < Math.min(0.85, speed / 30))) {
             const kick = Math.min(11, 2.5 + speed * 0.15) * (0.65 + Math.random() * 0.75);
@@ -2069,13 +2055,13 @@ document.addEventListener("DOMContentLoaded", () => {
           lf.vx += (Math.random() - 0.5) * Math.min(1.2, speed * 0.025);
           if (lf.role === "ambient") {
             if (lf.y < curY - 90) {
-              lf.y = curY + vh + 10 + Math.random() * 40;
-            } else if (lf.y > curY + vh + 60 && curY + vh < getDocHeight() - 40) {
+              lf.y = curY + viewH + 10 + Math.random() * 40;
+            } else if (lf.y > curY + viewH + 60 && curY + viewH < cachedDocH - 40) {
               lf.y = curY - 18 - Math.random() * 60;
             }
           }
         }
-      });
+      }
 
       if (pileChanged) rebuildPileBins();
     }, { passive: true });
@@ -2087,11 +2073,12 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       leafTick += 1;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      if (leafTick % 45 === 0) {
+        cachedDocH = Math.max(viewH, document.documentElement.scrollHeight);
+      }
       const scrollY = window.scrollY;
-      const docH = getDocHeight();
-      lCtx.clearRect(0, 0, vw, vh);
+      const docH = cachedDocH;
+      lCtx.clearRect(0, 0, viewW, viewH);
 
       let settledCount = 0;
       let oldestSettled = null;
@@ -2148,8 +2135,8 @@ document.addEventListener("DOMContentLoaded", () => {
           lf.y += lf.vy;
           lf.rot += lf.spin + Math.cos(leafTick * lf.swayFreq + lf.phase) * 0.01;
 
-          if (lf.x < -30) lf.x = vw + 20;
-          else if (lf.x > vw + 30) lf.x = -20;
+          if (lf.x < -30) lf.x = viewW + 20;
+          else if (lf.x > viewW + 30) lf.x = -20;
 
           const bin = getBinIdx(lf.x);
           const floorDocY = docH - 6 - Math.min(28, pileBins[bin] || 0);
@@ -2167,15 +2154,15 @@ document.addEventListener("DOMContentLoaded", () => {
               lf.fadingOut = true;
             }
             lf.y = docH - 6 - lf.restOffset;
-          } else if (lf.role === "ambient" && lf.y - scrollY > vh + 35 && scrollY + vh < docH - 60) {
+          } else if (lf.role === "ambient" && lf.y - scrollY > viewH + 35 && scrollY + viewH < docH - 60) {
             // Recycle mid-page ambient leaves back to viewport top without blocking pile replenishment
             lf.y = scrollY - 18 - Math.random() * 50;
-            lf.x = Math.random() * Math.max(1, vw - 24) + 12;
+            lf.x = Math.random() * Math.max(1, viewW - 24) + 12;
           }
         }
 
         const screenY = lf.y - scrollY;
-        if (screenY >= -32 && screenY <= vh + 32) {
+        if (screenY >= -32 && screenY <= viewH + 32) {
           drawLeaf(leaves[idx], screenY);
         }
       }
@@ -2185,45 +2172,53 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (needsRebuild) rebuildPileBins();
 
-      // Rising ember sparks from burning leaves
-      for (let i = sparks.length - 1; i >= 0; i -= 1) {
-        const sp = sparks[i];
-        sp.x += sp.vx + Math.sin(leafTick * 0.1 + i) * 0.25;
-        sp.y += sp.vy;
-        sp.vy *= 0.985;
-        sp.life -= sp.decay;
-        if (sp.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
+      // Rising ember sparks from burning leaves (no save/restore needed per spark)
+      if (sparks.length) {
+        for (let i = sparks.length - 1; i >= 0; i -= 1) {
+          const sp = sparks[i];
+          sp.x += sp.vx + Math.sin(leafTick * 0.1 + i) * 0.25;
+          sp.y += sp.vy;
+          sp.vy *= 0.985;
+          sp.life -= sp.decay;
+          if (sp.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const sy = sp.y - scrollY;
+          if (sy < -20 || sy > viewH + 20) continue;
+          lCtx.globalAlpha = sp.life;
+          lCtx.beginPath();
+          lCtx.arc(sp.x, sy, sp.r, 0, Math.PI * 2);
+          lCtx.fillStyle = sp.life > 0.5 ? "#fde047" : "#f97316";
+          lCtx.fill();
         }
-        const sy = sp.y - scrollY;
-        if (sy < -20 || sy > vh + 20) continue;
-        lCtx.save();
-        lCtx.globalAlpha = sp.life;
-        lCtx.beginPath();
-        lCtx.arc(sp.x, sy, sp.r, 0, Math.PI * 2);
-        lCtx.fillStyle = sp.life > 0.5 ? "#fde047" : "#f97316";
-        lCtx.fill();
-        lCtx.restore();
+        lCtx.globalAlpha = 1;
       }
 
       leafRaf = requestAnimationFrame(animateLeaves);
     };
 
-    resizeLeaves();
+    resizeCanvases();
+    seedFireflies();
     seedLeaves();
+    drawFireflies();
     animateLeaves();
 
     window.addEventListener("load", () => {
+      refreshLayoutMetrics();
       rebuildPileBins();
-      resizeLeaves();
+      resizeCanvases();
     }, { passive: true });
     window.addEventListener("resize", () => {
-      resizeLeaves();
+      resizeCanvases();
+      seedFireflies();
       rebuildPileBins();
     }, { passive: true });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !leafRaf) animateLeaves();
+      if (!document.hidden) {
+        if (!fireflyRaf) drawFireflies();
+        if (!leafRaf) animateLeaves();
+      }
     });
   }
 
@@ -2262,6 +2257,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let lastX = -100;
     let lastY = -100;
     let swayTimer = 0;
+    let cursorVisible = false;
+    let cursorActive = false;
 
     document.addEventListener("mousemove", (e) => {
       const dx = lastX === -100 ? 0 : e.clientX - lastX;
@@ -2270,15 +2267,24 @@ document.addEventListener("DOMContentLoaded", () => {
       const sway = Math.max(-10, Math.min(10, dx * 0.4));
 
       cursor.style.transform = `translate3d(${lastX - 12}px, ${lastY - 3}px, 0) rotate(${sway.toFixed(1)}deg)`;
-      cursor.classList.add("is-visible");
-      cursor.classList.toggle("is-active", Boolean(e.target.closest("a, button, [data-open-graduation], .project2d-tile, .gallery-thumb, .cycle-card")));
+      if (!cursorVisible) {
+        cursorVisible = true;
+        cursor.classList.add("is-visible");
+      }
+
+      const target = e.target instanceof Element ? e.target : null;
+      const nextActive = Boolean(target && target.closest("a, button, [data-open-graduation], .project2d-tile, .gallery-thumb, .cycle-card"));
+      if (nextActive !== cursorActive) {
+        cursorActive = nextActive;
+        cursor.classList.toggle("is-active", cursorActive);
+      }
 
       if (swayTimer) clearTimeout(swayTimer);
       swayTimer = setTimeout(() => {
         cursor.style.transform = `translate3d(${lastX - 12}px, ${lastY - 3}px, 0) rotate(0deg)`;
       }, 90);
 
-      const spotCard = e.target.closest("[data-spotlight]");
+      const spotCard = target && target.closest("[data-spotlight]");
       if (spotCard) {
         const rect = spotCard.getBoundingClientRect();
         spotCard.style.setProperty("--mx", `${e.clientX - rect.left}px`);
@@ -2287,6 +2293,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: true });
 
     document.addEventListener("mouseleave", () => {
+      cursorVisible = false;
       cursor.classList.remove("is-visible");
     });
 
