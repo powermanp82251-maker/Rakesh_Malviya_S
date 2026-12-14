@@ -231,6 +231,8 @@ button {
 
 /* ---------- LAYOUT SPACING ---------- */
 .page-main {
+  position: relative;
+  z-index: 1;
   padding-top: calc(var(--header-height) + 40px);
   padding-bottom: 88px;
 }
@@ -2215,6 +2217,8 @@ button {
 
 /* ---------- FOOTER ---------- */
 .site-footer {
+  position: relative;
+  z-index: 1;
   border-top: 1px solid var(--border);
   padding: 28px 0;
   color: var(--text-dim);
@@ -2843,6 +2847,15 @@ html.has-anim [data-reveal].is-revealed {
   transform: translateY(0);
 }
 
+.bg-fireflies-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .falling-leaves-canvas {
   position: fixed;
   inset: 0;
@@ -2871,6 +2884,7 @@ html.has-anim [data-reveal].is-revealed {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bg-fireflies-canvas,
   .falling-leaves-canvas {
     display: none;
   }

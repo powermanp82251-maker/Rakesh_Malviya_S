@@ -1760,83 +1760,99 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 68);
   }
 
-  // 8c. Hero Particle Field Canvas (pauses when off-screen or tab hidden)
-  const particleCanvas = document.getElementById("heroParticles");
-  const heroStage = document.querySelector(".hero-stage");
-  if (particleCanvas && heroStage && !prefersReducedMotion) {
-    const ctx = particleCanvas.getContext("2d");
-    const particles = [];
-    let canvasVisible = true;
-    let particleRaf = 0;
+  // 8c. Full-Site Ambient Background Fireflies Canvas (behind cards across all pages)
+  if (!prefersReducedMotion) {
+    const fireflyCanvas = document.createElement("canvas");
+    fireflyCanvas.className = "bg-fireflies-canvas";
+    fireflyCanvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(fireflyCanvas, document.body.firstChild);
 
-    const resizeCanvas = () => {
-      const rect = heroStage.getBoundingClientRect();
+    const ctx = fireflyCanvas.getContext("2d");
+    const fireflies = [];
+    let fireflyRaf = 0;
+
+    const resizeFireflies = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      particleCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-      particleCanvas.height = Math.max(1, Math.floor((rect.height + 90) * dpr));
+      fireflyCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      fireflyCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const seedParticles = () => {
-      particles.length = 0;
-      const count = window.innerWidth < 720 ? 16 : 30;
+    const seedFireflies = () => {
+      fireflies.length = 0;
+      const count = window.innerWidth < 720 ? 18 : 34;
       const w = window.innerWidth;
-      const h = heroStage.offsetHeight + 90;
+      const h = window.innerHeight;
       for (let i = 0; i < count; i += 1) {
-        particles.push({
+        fireflies.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 1.2 + Math.random() * 2.2,
-          vx: (Math.random() - 0.5) * 0.24,
-          vy: -0.2 - Math.random() * 0.42,
-          alpha: 0.25 + Math.random() * 0.55,
+          r: 1.3 + Math.random() * 2.1,
+          angle: Math.random() * Math.PI * 2,
+          speed: 0.22 + Math.random() * 0.38,
+          phase: Math.random() * Math.PI * 2,
+          pulseSpeed: 0.018 + Math.random() * 0.024,
+          baseAlpha: 0.32 + Math.random() * 0.52,
           warm: Math.random() < 0.72
         });
       }
     };
 
-    const drawParticles = () => {
-      if (!canvasVisible || document.hidden) {
-        particleRaf = 0;
+    let ffTick = 0;
+    const drawFireflies = () => {
+      if (document.hidden) {
+        fireflyRaf = 0;
         return;
       }
+      ffTick += 1;
       const w = window.innerWidth;
-      const h = heroStage.offsetHeight + 90;
+      const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
-      particles.forEach((p) => {
-        p.x += p.vx + Math.sin(p.y * 0.018) * 0.14;
-        p.y += p.vy;
-        if (p.y < -10) p.y = h + 10;
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
+
+      fireflies.forEach((f) => {
+        f.angle += (Math.random() - 0.5) * 0.09;
+        f.x += Math.cos(f.angle) * f.speed;
+        f.y += Math.sin(f.angle) * f.speed - 0.08;
+        if (f.x < -16) f.x = w + 16;
+        if (f.x > w + 16) f.x = -16;
+        if (f.y < -16) f.y = h + 16;
+        if (f.y > h + 16) f.y = -16;
+
+        const glowWave = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(ffTick * f.pulseSpeed + f.phase));
+        const a = f.baseAlpha * glowWave;
+
+        // Soft outer radial halo
+        const haloR = f.r * 5.2;
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, haloR);
+        if (f.warm) {
+          grad.addColorStop(0, `rgba(254, 240, 138, ${a})`);
+          grad.addColorStop(0.35, `rgba(245, 158, 11, ${a * 0.55})`);
+          grad.addColorStop(1, "rgba(245, 158, 11, 0)");
+        } else {
+          grad.addColorStop(0, `rgba(217, 249, 157, ${a * 0.9})`);
+          grad.addColorStop(0.35, `rgba(163, 193, 138, ${a * 0.45})`);
+          grad.addColorStop(1, "rgba(163, 193, 138, 0)");
+        }
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.warm
-          ? `rgba(251, 191, 36, ${p.alpha})`
-          : `rgba(163, 193, 138, ${p.alpha * 0.8})`;
-        ctx.shadowColor = p.warm ? "rgba(245, 158, 11, 0.75)" : "rgba(163, 193, 138, 0.55)";
-        ctx.shadowBlur = 8;
+        ctx.arc(f.x, f.y, haloR, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
         ctx.fill();
       });
-      ctx.shadowBlur = 0;
-      particleRaf = requestAnimationFrame(drawParticles);
+
+      fireflyRaf = requestAnimationFrame(drawFireflies);
     };
 
-    resizeCanvas();
-    seedParticles();
-    drawParticles();
+    resizeFireflies();
+    seedFireflies();
+    drawFireflies();
 
     window.addEventListener("resize", () => {
-      resizeCanvas();
-      seedParticles();
+      resizeFireflies();
+      seedFireflies();
     }, { passive: true });
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => {
-        canvasVisible = entries[0].isIntersecting;
-        if (canvasVisible && !particleRaf) drawParticles();
-      }, { threshold: 0.05 }).observe(heroStage);
-    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !fireflyRaf) drawFireflies();
+    });
   }
 
   // 8c-2. Top-Layer Falling Forest Leaves Particles (all pages, non-blocking)
