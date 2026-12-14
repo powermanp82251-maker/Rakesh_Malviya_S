@@ -1839,6 +1839,108 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // 8c-2. Top-Layer Falling Forest Leaves Particles (all pages, non-blocking)
+  if (!prefersReducedMotion) {
+    const leafCanvas = document.createElement("canvas");
+    leafCanvas.className = "falling-leaves-canvas";
+    leafCanvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(leafCanvas);
+
+    const lCtx = leafCanvas.getContext("2d");
+    const leafColors = [
+      "rgba(163, 193, 138, 0.42)",
+      "rgba(130, 162, 102, 0.40)",
+      "rgba(96, 128, 72, 0.44)",
+      "rgba(245, 158, 11, 0.34)",
+      "rgba(217, 119, 6, 0.34)"
+    ];
+    const leaves = [];
+    let leafRaf = 0;
+
+    const resizeLeaves = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      leafCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      leafCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const makeLeaf = (randomY = false) => ({
+      x: Math.random() * (window.innerWidth + 120) - 60,
+      y: randomY ? Math.random() * window.innerHeight : -20 - Math.random() * 80,
+      size: 6 + Math.random() * 7,
+      vy: 0.45 + Math.random() * 0.65,
+      vx: -0.18 + Math.random() * 0.45,
+      swayAmp: 0.4 + Math.random() * 0.75,
+      swayFreq: 0.012 + Math.random() * 0.014,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.025,
+      color: leafColors[Math.floor(Math.random() * leafColors.length)]
+    });
+
+    const seedLeaves = () => {
+      leaves.length = 0;
+      const count = window.innerWidth < 720 ? 7 : 13;
+      for (let i = 0; i < count; i += 1) {
+        leaves.push(makeLeaf(true));
+      }
+    };
+
+    const drawLeaf = (lf) => {
+      lCtx.save();
+      lCtx.translate(lf.x, lf.y);
+      lCtx.rotate(lf.rot);
+      lCtx.beginPath();
+      const s = lf.size;
+      lCtx.moveTo(0, -s);
+      lCtx.quadraticCurveTo(s * 0.95, -s * 0.15, 0, s);
+      lCtx.quadraticCurveTo(-s * 0.95, -s * 0.15, 0, -s);
+      lCtx.fillStyle = lf.color;
+      lCtx.fill();
+      lCtx.beginPath();
+      lCtx.moveTo(0, -s * 0.75);
+      lCtx.lineTo(0, s * 0.75);
+      lCtx.strokeStyle = "rgba(9, 12, 8, 0.35)";
+      lCtx.lineWidth = 0.8;
+      lCtx.stroke();
+      lCtx.restore();
+    };
+
+    let leafTick = 0;
+    const animateLeaves = () => {
+      if (document.hidden) {
+        leafRaf = 0;
+        return;
+      }
+      leafTick += 1;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      lCtx.clearRect(0, 0, vw, vh);
+      leaves.forEach((lf, idx) => {
+        lf.x += lf.vx + Math.sin(leafTick * lf.swayFreq + lf.phase) * lf.swayAmp;
+        lf.y += lf.vy;
+        lf.rot += lf.spin + Math.cos(leafTick * lf.swayFreq + lf.phase) * 0.008;
+        if (lf.y > vh + 24 || lf.x < -80 || lf.x > vw + 80) {
+          leaves[idx] = makeLeaf(false);
+        }
+        drawLeaf(leaves[idx]);
+      });
+      leafRaf = requestAnimationFrame(animateLeaves);
+    };
+
+    resizeLeaves();
+    seedLeaves();
+    animateLeaves();
+
+    window.addEventListener("resize", () => {
+      resizeLeaves();
+      seedLeaves();
+    }, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !leafRaf) animateLeaves();
+    });
+  }
+
   // 8d. Spring-Lag Custom Cursor, Card Mouse Spotlight, 3D Tilt & Magnetic Buttons
   if (isFinePointer && !prefersReducedMotion) {
     const cursor = document.createElement("div");

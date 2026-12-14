@@ -2794,6 +2794,15 @@ html.has-anim [data-reveal].is-revealed {
   transform: translateY(0);
 }
 
+.falling-leaves-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 120;
+}
+
 @media (hover: none), (max-width: 720px) {
   .custom-cursor {
     display: none;
@@ -2808,6 +2817,10 @@ html.has-anim [data-reveal].is-revealed {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .falling-leaves-canvas {
+    display: none;
+  }
+
   .scroll-progress,
   .custom-cursor,
   .hero-grid-bg,
